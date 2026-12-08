@@ -5,7 +5,7 @@
 **Instructor:** Dr. Reda
 **Date:** December 2026
 **GitHub repository:** https://github.com/iammarxg/recipe-planner
-**Live website:** https://iammarxg.github.io/recipe-planner/
+**Live website:** https://recipes.jeddah.dev/
 
 ---
 
