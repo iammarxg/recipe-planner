@@ -4,7 +4,7 @@ Recipe Planner is a React web app that helps **busy students and families** deci
 Users can search thousands of recipes, view ingredients and step-by-step instructions, save their
 favorite recipes, and build a **weekly meal plan**.
 
-**Live demo:** https://iammarxg.github.io/recipe-planner/
+**Live demo:** https://recipes.jeddah.dev/
 
 CPIT-405 Internet Applications, Course Project.
 
@@ -101,7 +101,7 @@ npm install
 2. Open **Build > Authentication > Get started**, and enable **Email/Password**.
 3. Open **Project settings > Your apps**, click the web icon `</>` and register a web app.
 4. Copy the `firebaseConfig` object and paste it into `src/firebase.js`.
-5. In **Authentication > Settings > Authorized domains**, add `iammarxg.github.io`
+5. In **Authentication > Settings > Authorized domains**, add `recipes.jeddah.dev`
    so login works on the deployed site.
 
 ### 4. Run locally
@@ -120,7 +120,7 @@ npm run build
 
 ## Deployment (GitHub Pages)
 
-1. In `package.json`, set `"homepage"` to `https://iammarxg.github.io/recipe-planner`.
+1. In `package.json`, `"homepage"` is set to `https://recipes.jeddah.dev`, and `public/CNAME` holds the custom domain `recipes.jeddah.dev` (a DNS CNAME record points it to `iammarxg.github.io`).
 2. Run:
 
 ```bash
