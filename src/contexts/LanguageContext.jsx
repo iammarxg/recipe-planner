@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import translations from '../i18n/translations';
+import { loadArabicRecipes } from '../api/mealdb';
+import arabicNames from '../data/arabicNames';
 
 const LanguageContext = createContext();
 
@@ -11,21 +13,6 @@ function getSavedLanguage() {
   } catch {
     return 'en';
   }
-}
-
-// Arabic recipe text (names, ingredients, steps) lives in public/arabic.json.
-// It is big, so it is only downloaded once, the first time Arabic is chosen.
-let arabicPromise = null;
-function loadArabicRecipes() {
-  if (!arabicPromise) {
-    arabicPromise = fetch(`${import.meta.env.BASE_URL}arabic.json`)
-      .then((res) => (res.ok ? res.json() : {}))
-      .catch(() => {
-        arabicPromise = null;
-        return {};
-      });
-  }
-  return arabicPromise;
 }
 
 export function LanguageProvider({ children }) {
@@ -72,7 +59,8 @@ export function LanguageProvider({ children }) {
 
   // Recipe name in the current language
   function mealName(meal) {
-    return arabicRecipe(meal)?.name || meal.strMeal;
+    if (language !== 'ar') return meal.strMeal;
+    return arabicRecipe(meal)?.name || arabicNames[meal.idMeal] || meal.strMeal;
   }
 
   const value = { language, toggleLanguage, t, arabicRecipe, mealName };

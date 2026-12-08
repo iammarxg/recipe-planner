@@ -41,7 +41,8 @@ export default function SearchBar({ initialValue = '', onSearch }) {
       setError('search.tooShort');
       return;
     }
-    if (!/^[a-zA-Z\s'-]+$/.test(value)) {
+    // English or Arabic letters (\u0600-\u06FF is the Arabic block)
+    if (!/^[a-zA-Z\u0600-\u06FF\s'-]+$/.test(value)) {
       setError('search.lettersOnly');
       return;
     }

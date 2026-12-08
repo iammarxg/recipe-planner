@@ -44,6 +44,7 @@ Firebase for user accounts and TheMealDB, a free public API, for recipe data.
 | Arabic & Middle Eastern recipes | Over 40 extra Saudi, Egyptian, Levantine and other regional dishes (kabsa, mandi, margoog, mahshi, mansaf...) added to the API's recipes, with every cuisine matched to its country. |
 | Arabic language | A button switches the whole site to Arabic with a right-to-left layout, including recipe names, ingredients and steps. |
 | Cuisine browsing | Cuisine buttons (Saudi, Egyptian, Lebanese...) next to the category buttons. |
+| Arabic search | Search in Arabic by name, category, cuisine or ingredient; different spellings (ة/ه, أ/ا, ى/ي) and tashkeel are ignored. |
 | Shopping list | Combines the ingredients of every planned meal into one checklist that can be ticked off and printed. |
 | Category browsing | Category buttons loaded from the API. |
 | Recipe details | Photo, tags, ingredient list, numbered instructions and YouTube link. |
@@ -291,7 +292,7 @@ itself when a new version is published, so changes appear within about a minute.
 ## 15. Future Work
 
 - Store favorites and plans in a cloud database (for example Firestore) to sync across devices.
-- Search in Arabic, and review the machine translations by hand.
+- Review the machine translations by hand.
 - Add password reset and Google sign-in.
 
 ## 16. Team Contributions
