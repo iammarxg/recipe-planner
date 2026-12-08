@@ -29,6 +29,7 @@ CPIT-405 Internet Applications, Course Project.
   (`src/data/localRecipes.js`), and every recipe's cuisine checked and corrected (`src/data/cuisineFixes.js`).
 - **Arabic language with right-to-left layout**: one button switches the whole site, including
   recipe names, ingredients and steps (machine-translated into `public/arabic.json`).
+- **Search in Arabic or English**: e.g. "كبسة", "دجاج", "مصرية" (spelling variants like ة/ه and أ/ا are treated the same).
 - **Shopping list**: the ingredients of every planned meal in one checklist you can tick off and print.
 - **Favorites**: save and remove recipes.
 - **Weekly meal planner**: add recipes to any day of the week, remove them, or clear the week.

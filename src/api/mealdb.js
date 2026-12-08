@@ -2,6 +2,8 @@ import { isHalal } from '../utils/halal';
 import localRecipes from '../data/localRecipes';
 import { fixCuisine } from '../data/cuisineFixes';
 import { getIngredients } from '../utils/recipeText';
+import arabicNames from '../data/arabicNames';
+import translations from '../i18n/translations';
 
 // Re-exported so pages can keep importing them from here
 export { getIngredients, getSteps } from '../utils/recipeText';
@@ -96,6 +98,66 @@ export function getAllMeals() {
   return allMealsPromise;
 }
 
+// Arabic recipe text (names, ingredients, steps) lives in public/arabic.json.
+// It is big, so it is only downloaded once, the first time it is needed.
+let arabicPromise = null;
+export function loadArabicRecipes() {
+  if (!arabicPromise) {
+    arabicPromise = fetch(`${import.meta.env.BASE_URL}arabic.json`)
+      .then((res) => (res.ok ? res.json() : {}))
+      .catch(() => {
+        arabicPromise = null;
+        return {};
+      });
+  }
+  return arabicPromise;
+}
+
+// Arabic can be written in several ways ("كبسة" / "كبسه", "أرز" / "ارز"),
+// so both the search text and the recipe text are simplified the same way before comparing.
+function normalizeArabic(text) {
+  return text
+    .replace(/[\u064B-\u0652\u0640]/g, '') // remove tashkeel (harakat) and tatweel
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .trim();
+}
+
+function isArabic(text) {
+  return /[\u0600-\u06FF]/.test(text);
+}
+
+// Arabic search: same order as the English search (name, then category/cuisine, then ingredient)
+async function searchMealsArabic(meals, text) {
+  const arabic = await loadArabicRecipes();
+  const query = normalizeArabic(text);
+
+  // English category/cuisine names whose Arabic name matches, e.g. "مصرية" -> "Egyptian"
+  const groups = Object.entries(translations.ar)
+    .filter(([, value]) => {
+      const name = normalizeArabic(value);
+      return name === query || (query.startsWith(name) && query.length - name.length <= 2);
+    })
+    .map(([key]) => key);
+
+  const byName = [];
+  const byGroup = [];
+  const byIngredient = [];
+  meals.forEach((meal) => {
+    const ar = arabic[meal.idMeal];
+    const name = normalizeArabic(ar?.name || arabicNames[meal.idMeal] || '');
+    if (name.includes(query)) {
+      byName.push(meal);
+    } else if (groups.includes(meal.strCategory) || groups.includes(meal.strArea)) {
+      byGroup.push(meal);
+    } else if (ar?.ingredients.some((item) => normalizeArabic(item).includes(query))) {
+      byIngredient.push(meal);
+    }
+  });
+  return [...byName, ...byGroup, ...byIngredient];
+}
+
 // "pastas" -> "pasta", so plural searches still match categories
 function singular(word) {
   return word.endsWith('s') ? word.slice(0, -1) : word;
@@ -105,6 +167,9 @@ function singular(word) {
 // Recipes whose name matches come first, then category/cuisine, then ingredient matches.
 export async function searchMeals(text) {
   const meals = await getAllMeals();
+  if (isArabic(text)) {
+    return searchMealsArabic(meals, text);
+  }
   const query = text.trim().toLowerCase();
   const querySingular = singular(query);
 

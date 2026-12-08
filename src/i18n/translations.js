@@ -48,12 +48,12 @@ const translations = {
 
     'search.title': 'Find a recipe',
     'search.hint':
-      'Search by recipe name, category (e.g. "pasta"), cuisine (e.g. "Turkish") or ingredient (e.g. "chickpeas"). All recipes are halal.',
+      'Search in English or Arabic by recipe name, category (e.g. "pasta"), cuisine (e.g. "Turkish") or ingredient (e.g. "chickpeas"). All recipes are halal.',
     'search.label': 'Search recipes by name',
-    'search.placeholder': 'Search recipes, e.g. "pasta"  (press / to focus)',
+    'search.placeholder': 'Search recipes, e.g. "pasta" or "كبسة"  (press / to focus)',
     'search.button': 'Search',
     'search.tooShort': 'Please type at least 2 characters.',
-    'search.lettersOnly': 'Please use English letters only (for example: chicken).',
+    'search.lettersOnly': 'Please use letters only (for example: chicken or دجاج).',
     'search.cuisinesTitle': 'Browse Arabic & Middle Eastern cuisines',
     'search.categoriesTitle': 'Or browse by category',
     'search.loading': 'Loading recipes...',
@@ -189,12 +189,12 @@ const translations = {
 
     'search.title': 'ابحث عن وصفة',
     'search.hint':
-      'ابحث باسم الوصفة أو التصنيف (مثل "pasta") أو المطبخ (مثل "Turkish") أو المكوّن (مثل "chickpeas"). جميع الوصفات حلال.',
+      'ابحث بالعربية أو الإنجليزية: باسم الوصفة (مثل "كبسة") أو التصنيف (مثل "حلويات") أو المطبخ (مثل "مصري") أو المكوّن (مثل "حمص"). جميع الوصفات حلال.',
     'search.label': 'ابحث عن الوصفات بالاسم',
-    'search.placeholder': 'ابحث بالإنجليزية، مثل "pasta"  (اضغط / للانتقال)',
+    'search.placeholder': 'ابحث عن وصفة، مثل "كبسة" أو "دجاج"  (اضغط / للانتقال)',
     'search.button': 'بحث',
     'search.tooShort': 'يرجى كتابة حرفين على الأقل.',
-    'search.lettersOnly': 'يرجى الكتابة بالحروف الإنجليزية فقط (مثال: chicken).',
+    'search.lettersOnly': 'يرجى استخدام الحروف فقط (مثال: دجاج أو chicken).',
     'search.cuisinesTitle': 'تصفّح المطابخ العربية والشرق أوسطية',
     'search.categoriesTitle': 'أو تصفّح حسب التصنيف',
     'search.loading': 'جارٍ تحميل الوصفات...',
