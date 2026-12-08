@@ -1,16 +1,25 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import { searchMealsByName, getMealsByCategory, getCategories } from '../api/mealdb';
+import {
+  searchMeals,
+  getMealsByCategory,
+  getMealsByCuisine,
+  getCategories,
+  HALAL_CUISINES,
+} from '../api/mealdb';
 import SearchBar from '../components/SearchBar';
 import RecipeGrid from '../components/RecipeGrid';
 import Message from '../components/Message';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export default function Search() {
-  // The search is saved in the URL (?q=pasta or ?category=Beef),
+  // The search is saved in the URL (?q=pasta, ?category=Beef or ?cuisine=Turkish),
   // so the Back button and page refresh keep the results.
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t } = useLanguage();
   const query = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
+  const cuisine = searchParams.get('cuisine') || '';
 
   const [categories, setCategories] = useState([]);
   const [meals, setMeals] = useState([]);
@@ -24,9 +33,9 @@ export default function Search() {
       .catch(() => setCategories([]));
   }, []);
 
-  // Fetch recipes whenever the search text or category changes
+  // Fetch recipes whenever the search text, category or cuisine changes
   useEffect(() => {
-    if (!query && !category) {
+    if (!query && !category && !cuisine) {
       setMeals([]);
       return;
     }
@@ -37,12 +46,17 @@ export default function Search() {
       setLoading(true);
       setError('');
       try {
-        const results = query
-          ? await searchMealsByName(query)
-          : await getMealsByCategory(category);
+        let results;
+        if (query) {
+          results = await searchMeals(query);
+        } else if (category) {
+          results = await getMealsByCategory(category);
+        } else {
+          results = await getMealsByCuisine(cuisine);
+        }
         if (!ignore) setMeals(results);
       } catch {
-        if (!ignore) setError('Something went wrong while loading recipes. Please try again.');
+        if (!ignore) setError('search.error');
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -52,57 +66,72 @@ export default function Search() {
     return () => {
       ignore = true;
     };
-  }, [query, category]);
+  }, [query, category, cuisine]);
 
   function handleSearch(text) {
     setSearchParams({ q: text });
   }
 
-  function handleCategoryClick(name) {
-    setSearchParams({ category: name });
-  }
-
-  const hasSearched = query || category;
+  const hasSearched = query || category || cuisine;
 
   return (
     <>
-      <h1>Find a recipe</h1>
+      <h1>{t('search.title')}</h1>
+      <p className="muted">{t('search.hint')}</p>
       <SearchBar initialValue={query} onSearch={handleSearch} />
 
+      <section aria-labelledby="cuisines-title" className="section">
+        <h2 id="cuisines-title" className="small-title">{t('search.cuisinesTitle')}</h2>
+        <div className="chips">
+          {HALAL_CUISINES.map((name) => (
+            <button
+              key={name}
+              className={name === cuisine ? 'chip active' : 'chip'}
+              aria-pressed={name === cuisine}
+              onClick={() => setSearchParams({ cuisine: name })}
+            >
+              {t(name)}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="categories-title" className="section">
-        <h2 id="categories-title" className="small-title">Or browse by category</h2>
+        <h2 id="categories-title" className="small-title">{t('search.categoriesTitle')}</h2>
         <div className="chips">
           {categories.map((c) => (
             <button
               key={c.idCategory}
               className={c.strCategory === category ? 'chip active' : 'chip'}
               aria-pressed={c.strCategory === category}
-              onClick={() => handleCategoryClick(c.strCategory)}
+              onClick={() => setSearchParams({ category: c.strCategory })}
             >
-              {c.strCategory}
+              {t(c.strCategory)}
             </button>
           ))}
         </div>
       </section>
 
       <section aria-live="polite" className="section">
-        {loading && <Message>Loading recipes...</Message>}
-        {error && <Message type="error">{error}</Message>}
+        {loading && <Message>{t('search.loading')}</Message>}
+        {error && <Message type="error">{t(error)}</Message>}
 
         {!loading && !error && hasSearched && (
           <>
             <h2 className="small-title">
-              {meals.length} result{meals.length !== 1 && 's'} for "{query || category}"
+              {meals.length === 1
+                ? t('search.oneResult', { query: query || t(category || cuisine) })
+                : t('search.results', { count: meals.length, query: query || t(category || cuisine) })}
             </h2>
             {meals.length === 0 ? (
-              <Message>No recipes found. Try another word, like "chicken" or "cake".</Message>
+              <Message>{t('search.noResults')}</Message>
             ) : (
               <RecipeGrid meals={meals} />
             )}
           </>
         )}
 
-        {!hasSearched && <Message>Type a recipe name or pick a category to start.</Message>}
+        {!hasSearched && <Message>{t('search.start')}</Message>}
       </section>
     </>
   );

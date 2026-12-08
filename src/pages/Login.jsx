@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import FormField from '../components/FormField';
 import Message from '../components/Message';
+import { useLanguage } from '../contexts/LanguageContext';
 import { validateEmail, firebaseErrorMessage } from '../utils/validation';
 
 export default function Login() {
@@ -13,6 +14,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   const { login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   // If ProtectedRoute sent the user here, go back to that page after login
@@ -22,7 +24,7 @@ export default function Login() {
     const newErrors = {};
     const emailError = validateEmail(email);
     if (emailError) newErrors.email = emailError;
-    if (password === '') newErrors.password = 'Password is required.';
+    if (password === '') newErrors.password = 'errors.passwordRequired';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }
@@ -37,43 +39,43 @@ export default function Login() {
       await login(email.trim(), password);
       navigate(from, { replace: true });
     } catch (error) {
-      setFormError(firebaseErrorMessage(error.code));
+      setFormError(t(firebaseErrorMessage(error.code)));
       setSubmitting(false);
     }
   }
 
   return (
     <section className="auth-box">
-      <h1>Log in</h1>
-      {location.state?.from && <Message>Please log in to see that page.</Message>}
+      <h1>{t('login.title')}</h1>
+      {location.state?.from && <Message>{t('login.pleaseLogin')}</Message>}
       {formError && <Message type="error">{formError}</Message>}
 
       <form onSubmit={handleSubmit} noValidate>
         <FormField
           id="email"
-          label="Email"
+          label={t('form.email')}
           type="email"
           value={email}
           onChange={setEmail}
-          error={errors.email}
+          error={t(errors.email || '')}
           autoComplete="email"
         />
         <FormField
           id="password"
-          label="Password"
+          label={t('form.password')}
           type="password"
           value={password}
           onChange={setPassword}
-          error={errors.password}
+          error={t(errors.password || '')}
           autoComplete="current-password"
         />
         <button type="submit" className="btn btn-full" disabled={submitting}>
-          {submitting ? 'Logging in...' : 'Log in'}
+          {submitting ? t('login.submitting') : t('login.submit')}
         </button>
       </form>
 
       <p className="center">
-        Don&apos;t have an account? <Link to="/signup">Sign up</Link>
+        {t('login.noAccount')} <Link to="/signup">{t('login.signupLink')}</Link>
       </p>
     </section>
   );
