@@ -8,7 +8,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 export default function Planner() {
   const { user } = useAuth();
   const { plan, removeFromPlan, clearPlan } = usePlanner();
-  const { t } = useLanguage();
+  const { t, mealName } = useLanguage();
 
   const totalMeals = DAYS.reduce((sum, day) => sum + plan[day].length, 0);
 
@@ -28,7 +28,10 @@ export default function Planner() {
           </p>
         </div>
         {totalMeals > 0 && (
-          <button className="btn btn-outline" onClick={handleClear}>{t('planner.clear')}</button>
+          <div className="shopping-actions">
+            <Link to="/shopping-list" className="btn">{t('planner.shoppingList')}</Link>
+            <button className="btn btn-outline" onClick={handleClear}>{t('planner.clear')}</button>
+          </div>
         )}
       </div>
 
@@ -49,7 +52,7 @@ export default function Planner() {
                 {plan[day].map((meal) => (
                   <li key={meal.idMeal} className="day-meal">
                     <img src={meal.strMealThumb} alt="" />
-                    <Link to={`/recipe/${meal.idMeal}`}>{meal.strMeal}</Link>
+                    <Link to={`/recipe/${meal.idMeal}`}>{mealName(meal)}</Link>
                     <button
                       className="remove-button"
                       onClick={() => removeFromPlan(day, meal.idMeal)}

@@ -39,7 +39,12 @@ Firebase for user accounts and TheMealDB, a free public API, for recipe data.
 | --- | --- |
 | Sign up / Log in / Log out | Email and password accounts with Firebase Authentication. |
 | Protected routes | Favorites and Meal Planner pages are only for logged-in users. Guests are redirected to the login page and returned to the page they wanted after logging in. |
-| Recipe search | Search by name with input validation. |
+| Recipe search | Search by name, category, cuisine or ingredient with input validation (e.g. "pasta" returns the whole Pasta category). |
+| Halal only | Recipes containing pork, alcohol, gelatin and similar ingredients are filtered out, so every recipe shown is halal. |
+| Arabic & Middle Eastern recipes | Over 40 extra Saudi, Egyptian, Levantine and other regional dishes (kabsa, mandi, margoog, mahshi, mansaf...) added to the API's recipes, with every cuisine matched to its country. |
+| Arabic language | A button switches the whole site to Arabic with a right-to-left layout, including recipe names, ingredients and steps. |
+| Cuisine browsing | Cuisine buttons (Saudi, Egyptian, Lebanese...) next to the category buttons. |
+| Shopping list | Combines the ingredients of every planned meal into one checklist that can be ticked off and printed. |
 | Category browsing | Category buttons loaded from the API. |
 | Recipe details | Photo, tags, ingredient list, numbered instructions and YouTube link. |
 | Random recipe idea | The home page shows a random recipe with a "Show another" button. |
@@ -92,6 +97,7 @@ the page based on the URL, Firebase handles accounts, and TheMealDB provides rec
 | `/signup` | Sign up | Public |
 | `/favorites` | Favorites | Protected |
 | `/planner` | Meal Planner | Protected |
+| `/shopping-list` | Shopping List | Protected |
 | `*` | Not Found (404) | Public |
 
 ### 6.3 Component Structure
@@ -147,11 +153,19 @@ an API key. All requests are in one file, `src/api/mealdb.js`.
 
 | Endpoint | Used for |
 | --- | --- |
+| `public/recipes.json` (our saved copy) | All 600+ halal recipes and the category list in one file, loaded first |
+| `search.php?f=LETTER` | Background check (a to z) for recipes added to TheMealDB since the last deploy; also the backup if the saved copy fails |
 | `search.php?s=NAME` | Search recipes by name |
 | `categories.php` | List of categories |
 | `filter.php?c=CATEGORY` | Recipes in a category |
 | `lookup.php?i=ID` | Full recipe details |
 | `random.php` | Random recipe on the home page |
+
+**Saved copy of the recipes:** `scripts/cache-recipes.mjs` downloads every recipe from
+TheMealDB, removes the non-halal ones and saves them to `public/recipes.json`. It runs
+automatically before every deploy (`predeploy`), so each deploy ships the newest recipes. When the
+site opens it loads this one file (fast, and works even when TheMealDB is down) and then asks
+TheMealDB in the background for any newer recipes, adding them straight away.
 
 **Error handling:**
 
@@ -249,6 +263,13 @@ Two settings make the app work on GitHub Pages: `base: './'` in `vite.config.js`
 paths relative, and `HashRouter` keeps routes working when the page is refreshed. The GitHub
 Pages domain was also added to Firebase's authorized domains so login works online.
 
+**Updates in under 3 minutes:** GitHub Pages lets browsers cache files for 10 minutes. Each build
+writes a `version.json` file; the app checks it every minute (`useUpdateCheck` hook) and reloads
+itself when a new version is published, so changes appear within about a minute.
+
+**Custom domain:** the site is served at `https://recipes.jeddah.dev` (a `CNAME` file in
+`public/` plus a DNS CNAME record pointing to GitHub Pages).
+
 ## 14. Challenges and Solutions
 
 | Challenge | Solution |
@@ -259,12 +280,18 @@ Pages domain was also added to Firebase's authorized domains so login works onli
 | Old search results sometimes replaced new ones | Ignored responses from older requests in the `useEffect` cleanup. |
 | Each user needs their own favorites and plan | Saved data in `localStorage` under the user's Firebase ID. |
 | Firebase error codes are hard to understand | Mapped them to simple messages. |
+| Searching "pasta" returned only one recipe | Loaded all recipes once and also matched categories, cuisines and ingredients. |
+| Some API recipes contain pork or alcohol | `isHalal()` checks every ingredient against a word list and hides those recipes. |
+| Some instructions already had numbers ("STEP 1", "1.") so steps showed two numbers | `getSteps()` removes number-only lines and number prefixes. |
+| Many API recipes had the wrong or no cuisine | Checked every recipe and stored corrections in `src/data/cuisineFixes.js`. |
+| The API has few Arabic dishes | Added our own recipes in the same format in `src/data/localRecipes.js`. |
+| Translating 650 recipes by hand is impossible | A one-time script (`scripts/translate-recipes.mjs`) machine-translated them into `public/arabic.json`, with hand-written names for well-known dishes. |
+| Right-to-left layout | Set `dir="rtl"` on `<html>` and used CSS logical properties (`margin-inline-start`). |
 
 ## 15. Future Work
 
 - Store favorites and plans in a cloud database (for example Firestore) to sync across devices.
-- Generate a shopping list from the week's meal plan.
-- Filter recipes by area (cuisine) or ingredient.
+- Search in Arabic, and review the machine translations by hand.
 - Add password reset and Google sign-in.
 
 ## 16. Team Contributions

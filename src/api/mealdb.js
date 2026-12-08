@@ -1,5 +1,10 @@
 import { isHalal } from '../utils/halal';
 import localRecipes from '../data/localRecipes';
+import { fixCuisine } from '../data/cuisineFixes';
+import { getIngredients } from '../utils/recipeText';
+
+// Re-exported so pages can keep importing them from here
+export { getIngredients, getSteps } from '../utils/recipeText';
 
 // TheMealDB is a free recipe API. The test key "1" needs no sign up.
 // Docs: https://www.themealdb.com/api.php
@@ -8,9 +13,11 @@ const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
 // Cuisines from the Arab and Muslim world, shown as "Browse by cuisine"
 export const HALAL_CUISINES = [
   'Saudi Arabian',
+  'Egyptian',
+  'Yemeni',
+  'Afghan',
   'Turkish',
   'Algerian',
-  'Egyptian',
   'Tunisian',
   'Moroccan',
   'Syrian',
@@ -32,22 +39,55 @@ async function getJson(url) {
 
 // The API's own search only looks at recipe names (searching "pasta" finds 1 recipe),
 // and its category lists don't include ingredients, so we can't check them for pork or alcohol.
-// So we download every recipe once (one request per letter, all at the same time),
-// add our own Arabic recipes, keep only the halal ones, and search them ourselves.
-// The result is saved in "allMealsPromise" so it is only downloaded once.
+// So we work with the full list of recipes and search it ourselves.
+//
+// Where the recipes come from:
+// 1. public/recipes.json: a saved copy of every halal TheMealDB recipe, made by
+//    scripts/cache-recipes.mjs before every deploy. One small request, and works even if the API is down.
+// 2. TheMealDB itself (26 requests, one per letter), in the background after the saved copy has loaded.
+//    Any recipe added to the API since the last deploy is added to the list straight away.
+//    If the saved copy can't be loaded, this live list is used instead.
+// Our own Arabic recipes are added, non-halal ones removed, and the result is kept in
+// "allMealsPromise" so everything is only downloaded once per visit.
+const CACHE_URL = `${import.meta.env.BASE_URL}recipes.json`;
 let allMealsPromise = null;
+let cachedCategories = null;
+
+function prepareMeals(apiMeals) {
+  return [...apiMeals.map(fixCuisine), ...localRecipes]
+    .filter(isHalal)
+    .sort((a, b) => a.strMeal.localeCompare(b.strMeal));
+}
+
+async function fetchLiveMeals() {
+  const pages = await Promise.all(LETTERS.map((letter) => getJson(`${BASE_URL}/search.php?f=${letter}`)));
+  return pages.flatMap((page) => page.meals || []);
+}
+
+// Adds recipes that are on TheMealDB but not yet in our saved copy
+async function addNewRecipes(meals) {
+  try {
+    const known = new Set(meals.map((meal) => meal.idMeal));
+    const newMeals = prepareMeals(await fetchLiveMeals()).filter((meal) => !known.has(meal.idMeal));
+    if (newMeals.length > 0) {
+      meals.push(...newMeals);
+      meals.sort((a, b) => a.strMeal.localeCompare(b.strMeal));
+    }
+  } catch {
+    // ignore: the saved copy is still there
+  }
+}
 
 export function getAllMeals() {
   if (!allMealsPromise) {
-    allMealsPromise = Promise.all(
-      LETTERS.map((letter) => getJson(`${BASE_URL}/search.php?f=${letter}`))
-    )
-      .then((pages) => {
-        const apiMeals = pages.flatMap((page) => page.meals || []);
-        return [...apiMeals, ...localRecipes]
-          .filter(isHalal)
-          .sort((a, b) => a.strMeal.localeCompare(b.strMeal));
+    allMealsPromise = getJson(CACHE_URL)
+      .then((data) => {
+        cachedCategories = data.categories;
+        const meals = prepareMeals(data.meals);
+        addNewRecipes(meals); // not awaited: runs in the background
+        return meals;
       })
+      .catch(() => fetchLiveMeals().then(prepareMeals)) // no saved copy: use the API directly
       .catch((error) => {
         allMealsPromise = null; // allow trying again next time
         throw error;
@@ -100,18 +140,22 @@ export async function getMealsByCuisine(cuisine) {
 }
 
 export async function getCategories() {
+  await getAllMeals().catch(() => {});
+  if (cachedCategories) return cachedCategories;
   const data = await getJson(`${BASE_URL}/categories.php`);
   return (data.categories || []).filter((c) => c.strCategory !== 'Pork');
 }
 
 // Returns null if the recipe does not exist or is not halal
 export async function getMealById(id) {
-  const localMeal = localRecipes.find((meal) => meal.idMeal === id);
-  if (localMeal) {
-    return localMeal;
+  // Look in our recipe list first (no extra request), then ask the API
+  const meals = await getAllMeals().catch(() => []);
+  const knownMeal = meals.find((meal) => meal.idMeal === id);
+  if (knownMeal) {
+    return knownMeal;
   }
   const data = await getJson(`${BASE_URL}/lookup.php?i=${encodeURIComponent(id)}`);
-  const meal = data.meals ? data.meals[0] : null;
+  const meal = data.meals ? fixCuisine(data.meals[0]) : null;
   return meal && isHalal(meal) ? meal : null;
 }
 
@@ -129,32 +173,4 @@ export function pickRandom(meals, count) {
 export async function getRandomMeal() {
   const meals = await getAllMeals();
   return pickRandom(meals, 1)[0];
-}
-
-// Splits the instructions into steps. Some recipes already number their steps
-// ("1.", "Step 1", "STEP 2 -", or a line with only "3"), and we show our own
-// numbered list, so we remove those numbers to avoid "1. 1".
-export function getSteps(meal) {
-  const numberOnly = /^(step\s*)?\d+\s*[.):\-–]?$/i;
-  const numberPrefix = /^(step\s*\d+|\d+)\s*([.):\-–]\s*|\s+)/i;
-
-  return (meal.strInstructions || '')
-    .split(/\r?\n/)
-    .map((line) => line.trim().replace(/^[▢•*-]\s*/, ''))
-    .filter((line) => line !== '' && !numberOnly.test(line))
-    .map((line) => line.replace(numberPrefix, ''));
-}
-
-// The API stores ingredients as strIngredient1..20 and strMeasure1..20.
-// This turns them into a simple array: [{ name, measure }, ...]
-export function getIngredients(meal) {
-  const ingredients = [];
-  for (let i = 1; i <= 20; i++) {
-    const name = meal[`strIngredient${i}`];
-    const measure = meal[`strMeasure${i}`];
-    if (name && name.trim() !== '') {
-      ingredients.push({ name: name.trim(), measure: measure ? measure.trim() : '' });
-    }
-  }
-  return ingredients;
 }

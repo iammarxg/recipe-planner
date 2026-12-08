@@ -56,6 +56,7 @@ export default function Navbar() {
             <>
               <li><NavLink to="/favorites" onClick={closeMenu}>{t('nav.favorites')}</NavLink></li>
               <li><NavLink to="/planner" onClick={closeMenu}>{t('nav.planner')}</NavLink></li>
+              <li><NavLink to="/shopping-list" onClick={closeMenu}>{t('nav.shoppingList')}</NavLink></li>
               <li>
                 <button className="btn btn-small btn-outline" onClick={handleLogout}>
                   {t('nav.logout')}

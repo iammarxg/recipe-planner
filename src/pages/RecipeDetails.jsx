@@ -10,7 +10,7 @@ export default function RecipeDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { t, language } = useLanguage();
+  const { t, arabicRecipe, mealName } = useLanguage();
   const { isFavorite, toggleFavorite, addToPlan } = usePlanner();
 
   const [meal, setMeal] = useState(null);
@@ -55,20 +55,24 @@ export default function RecipeDetails() {
     );
   }
 
-  const ingredients = getIngredients(meal);
-  const steps = getSteps(meal);
+  // In Arabic mode use the translated text when we have it (same order as the English lists)
+  const arabic = arabicRecipe(meal);
+  const ingredients = getIngredients(meal).map((item, index) =>
+    arabic ? { name: arabic.ingredients[index] || item.name, measure: arabic.measures[index] ?? item.measure } : item
+  );
+  const steps = arabic?.steps?.length ? arabic.steps : getSteps(meal);
+  const name = mealName(meal);
   const favorite = isFavorite(meal.idMeal);
 
   return (
     <article className="details">
       <button className="link-button" onClick={() => navigate(-1)}>{t('details.back')}</button>
-      {language === 'ar' && <Message>{t('details.englishNote')}</Message>}
 
       <div className="details-top">
-        <img src={meal.strMealThumb} alt={meal.strMeal} className="details-image" />
+        <img src={meal.strMealThumb} alt={name} className="details-image" />
 
         <div>
-          <h1>{meal.strMeal}</h1>
+          <h1>{name}</h1>
           <p className="tags">
             <span className="tag">{t(meal.strCategory)}</span>
             {meal.strArea && <span className="tag">{t(meal.strArea)}</span>}
