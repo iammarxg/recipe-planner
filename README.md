@@ -222,3 +222,5 @@ Photos for our local recipes (in `public/images/`) are from Wikimedia Commons, u
 - `wagyu.jpg`: [Griddled wagyu beef.jpg](https://commons.wikimedia.org/wiki/File:Griddled_wagyu_beef.jpg)
 - `kabsahmacarona.jpg`: [Tomato macaroni.jpg](https://commons.wikimedia.org/wiki/File:Tomato_macaroni.jpg)
 - `yagmosh.jpg`: [Sambousek (4009290205).jpg](https://commons.wikimedia.org/wiki/File:Sambousek_(4009290205).jpg)
+- `sireh.jpg`: [Suya with pepper sauce.jpg](https://commons.wikimedia.org/wiki/File:Suya_with_pepper_sauce.jpg)
+- `magshoosh.jpg`: [طبق المقشوش السعودي.jpg](https://commons.wikimedia.org/wiki/File:%D8%B7%D8%A8%D9%82_%D8%A7%D9%84%D9%85%D9%82%D8%B4%D9%88%D8%B4_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A.jpg)
