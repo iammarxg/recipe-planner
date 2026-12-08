@@ -33,6 +33,8 @@ Rubric items to explain: Routing and Navigation, Form Validation, Key Features (
 
 Rubric items to explain: API Fetching, User Events, React Components, State (`useState`, `useEffect`).
 
+Abdullah also owns the halal filter and recipe data: `src/utils/halal.js`, `src/utils/recipeText.js`, `src/data/*` and `scripts/translate-recipes.mjs`.
+
 ## Ammar Alghamdi: Planner, Design and Deployment
 
 | File | What it does |
@@ -40,6 +42,9 @@ Rubric items to explain: API Fetching, User Events, React Components, State (`us
 | `src/contexts/PlannerContext.jsx` | Favorites + weekly plan, saved in `localStorage` |
 | `src/pages/Favorites.jsx` | Favorites page (protected) |
 | `src/pages/Planner.jsx` | Weekly meal planner (protected) |
+| `src/pages/ShoppingList.jsx` | Shopping list from the plan (protected) |
+| `src/contexts/LanguageContext.jsx`, `src/i18n/translations.js` | Arabic / English and RTL |
+| `src/hooks/useUpdateCheck.js` | Reload when a new version is deployed |
 | `src/pages/NotFound.jsx`, `src/components/Footer.jsx` | 404 page, footer |
 | `src/index.css` | All styling and responsive design |
 | `vite.config.js`, `package.json` | Build and deploy settings |

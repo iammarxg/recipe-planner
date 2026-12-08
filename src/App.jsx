@@ -12,6 +12,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Favorites from './pages/Favorites';
 import Planner from './pages/Planner';
+import ShoppingList from './pages/ShoppingList';
 import NotFound from './pages/NotFound';
 import useUpdateCheck from './hooks/useUpdateCheck';
 
@@ -48,6 +49,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <Planner />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/shopping-list"
+                  element={
+                    <ProtectedRoute>
+                      <ShoppingList />
                     </ProtectedRoute>
                   }
                 />

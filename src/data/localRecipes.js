@@ -2,9 +2,11 @@
 // They use the same format as TheMealDB, so the rest of the app treats them like API recipes.
 // Photos: Wikimedia Commons (see README for credits), resized and stored in public/images.
 
-const img = (name) => `${import.meta.env.BASE_URL}images/${name}.jpg`;
+// BASE_URL comes from Vite; the fallback lets scripts/translate-recipes.mjs load this file in Node
+const BASE = import.meta.env?.BASE_URL ?? './';
+const img = (name) => `${BASE}images/${name}.jpg`;
 // Used until we add a real photo for the dish
-const PLACEHOLDER = `${import.meta.env.BASE_URL}images/placeholder.svg`;
+const PLACEHOLDER = `${BASE}images/placeholder.svg`;
 
 // Turns a list like [['Rice', '2 cups'], ...] into strIngredient1 / strMeasure1 fields
 function withIngredients(recipe, ingredients) {
@@ -478,7 +480,7 @@ const recipes = [
       strMeal: 'Yagmosh (Hijazi Fried Meat Pastries)',
       strCategory: 'Starter',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('yagmosh'),
       strYoutube: '',
       strInstructions: [
         'Make a soft dough with flour, yeast, sugar, salt, oil and warm water. Leave it to rise for 1 hour.',
@@ -693,7 +695,7 @@ const recipes = [
       strMeal: 'Wagyu Steak with Garlic Butter',
       strCategory: 'Beef',
       strArea: 'Japanese',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('wagyu'),
       strYoutube: '',
       strInstructions: [
         'Take the steaks out of the fridge 30 minutes before cooking and dry them with paper.',
@@ -720,7 +722,7 @@ const recipes = [
       strMeal: 'Hashi Kabsa (Young Camel with Spiced Rice)',
       strCategory: 'Miscellaneous',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('hashikabsa'),
       strYoutube: '',
       strInstructions: [
         'Brown the hashi (young camel) meat with onion and garlic in ghee.',
@@ -754,7 +756,7 @@ const recipes = [
       strMeal: 'Kabsah Macarona (Saudi Kabsa-Style Pasta)',
       strCategory: 'Pasta',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('kabsahmacarona'),
       strYoutube: 'https://www.youtube.com/shorts/RotKenq3cDo',
       strInstructions: [
         'Cut the chicken into small pieces.',
@@ -787,7 +789,7 @@ const recipes = [
       strMeal: 'Southern Areeka (Bread with Ghee and Honey)',
       strCategory: 'Breakfast',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('areeka'),
       strYoutube: '',
       strInstructions: [
         'Mix the whole wheat flour, salt and warm water into a soft dough.',
@@ -812,7 +814,7 @@ const recipes = [
       strMeal: 'Galaba (Hijazi Liver and Meat Stir-Fry)',
       strCategory: 'Lamb',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('galaba'),
       strYoutube: '',
       strInstructions: [
         'Cut the lamb meat, liver and kidney into small cubes.',
@@ -843,7 +845,7 @@ const recipes = [
       strMeal: 'Mugalgal (Saudi Cubed Lamb Stir-Fry)',
       strCategory: 'Lamb',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('mugalgal'),
       strYoutube: '',
       strInstructions: [
         'Cut the lamb into small cubes.',
@@ -874,7 +876,7 @@ const recipes = [
       strMeal: 'Kebda (Spicy Pan-Fried Liver)',
       strCategory: 'Beef',
       strArea: 'Egyptian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('kebda'),
       strYoutube: '',
       strInstructions: [
         'Cut the liver into thin strips and wash it well.',
@@ -903,7 +905,7 @@ const recipes = [
       strMeal: 'Tamees (Afghan-Saudi Flatbread)',
       strCategory: 'Side',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('tamees'),
       strYoutube: '',
       strInstructions: [
         'Mix the flour, yeast, sugar and salt, then add the warm water and knead for 10 minutes.',
@@ -930,7 +932,7 @@ const recipes = [
       strMeal: 'Tamees with Cheese',
       strCategory: 'Breakfast',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('tameescheese'),
       strYoutube: '',
       strInstructions: [
         'Make the tamees dough and let it rise for 1 hour.',
@@ -958,7 +960,7 @@ const recipes = [
       strMeal: 'Adas (Arabic Lentil Soup)',
       strCategory: 'Vegetarian',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('adas'),
       strYoutube: '',
       strInstructions: [
         'Wash the red lentils well.',
@@ -987,7 +989,7 @@ const recipes = [
       strMeal: 'Bamia (Okra and Lamb Stew)',
       strCategory: 'Lamb',
       strArea: 'Egyptian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('bamia'),
       strYoutube: '',
       strInstructions: [
         'Brown the lamb pieces with the onion in ghee.',
@@ -1018,7 +1020,7 @@ const recipes = [
       strMeal: 'Kousa (Zucchini in Tomato Sauce)',
       strCategory: 'Vegetarian',
       strArea: 'Egyptian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('kousa'),
       strYoutube: '',
       strInstructions: [
         'Cut the zucchini into thick round slices.',
@@ -1048,7 +1050,7 @@ const recipes = [
       strMeal: 'Musaqa\'a (Egyptian Aubergine and Meat Bake)',
       strCategory: 'Beef',
       strArea: 'Egyptian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('musaqaa'),
       strYoutube: '',
       strInstructions: [
         'Slice the aubergines, salt them for 20 minutes, then dry them and fry or bake until golden.',
@@ -1079,7 +1081,7 @@ const recipes = [
       strMeal: 'Edam (Hijazi Meat and Vegetable Stew)',
       strCategory: 'Lamb',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('edam'),
       strYoutube: '',
       strInstructions: [
         'Brown the lamb with the onion in oil.',
@@ -1112,7 +1114,7 @@ const recipes = [
       strMeal: 'Edam Batates (Potato and Meat Stew)',
       strCategory: 'Lamb',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('edambatates'),
       strYoutube: '',
       strInstructions: [
         'Brown the meat with the onion in oil.',
@@ -1144,7 +1146,7 @@ const recipes = [
       strMeal: 'Dajaj Shawaya (Oven Rotisserie-Style Chicken)',
       strCategory: 'Chicken',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('dajajshawaya'),
       strYoutube: '',
       strInstructions: [
         'Mix the yoghurt, garlic, lemon juice, oil, paprika, turmeric, cumin and salt.',
@@ -1173,7 +1175,7 @@ const recipes = [
       strMeal: 'Dajaj Ala Al-Fahm (Charcoal-Grilled Chicken)',
       strCategory: 'Chicken',
       strArea: 'Saudi Arabian',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('dajajfahm'),
       strYoutube: '',
       strInstructions: [
         'Cut the chicken in half (or butterfly it) and make deep cuts in the meat.',
@@ -1202,7 +1204,7 @@ const recipes = [
       strMeal: 'Kebab (Grilled Minced Lamb Skewers)',
       strCategory: 'Lamb',
       strArea: 'Turkish',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('kebab'),
       strYoutube: '',
       strInstructions: [
         'Grate the onion and squeeze out the juice.',
@@ -1231,7 +1233,7 @@ const recipes = [
       strMeal: 'Shish Tawook (Marinated Chicken Skewers)',
       strCategory: 'Chicken',
       strArea: 'Lebanese',
-      strMealThumb: PLACEHOLDER,
+      strMealThumb: img('shishtawook'),
       strYoutube: '',
       strInstructions: [
         'Cut the chicken breast into cubes.',

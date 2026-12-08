@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint",
-    "predeploy": "npm run build",
+    "predeploy": "node scripts/cache-recipes.mjs && npm run build",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {

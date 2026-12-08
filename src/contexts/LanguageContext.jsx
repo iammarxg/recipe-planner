@@ -13,8 +13,30 @@ function getSavedLanguage() {
   }
 }
 
+// Arabic recipe text (names, ingredients, steps) lives in public/arabic.json.
+// It is big, so it is only downloaded once, the first time Arabic is chosen.
+let arabicPromise = null;
+function loadArabicRecipes() {
+  if (!arabicPromise) {
+    arabicPromise = fetch(`${import.meta.env.BASE_URL}arabic.json`)
+      .then((res) => (res.ok ? res.json() : {}))
+      .catch(() => {
+        arabicPromise = null;
+        return {};
+      });
+  }
+  return arabicPromise;
+}
+
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(getSavedLanguage);
+  const [arabicRecipes, setArabicRecipes] = useState({});
+
+  useEffect(() => {
+    if (language === 'ar') {
+      loadArabicRecipes().then(setArabicRecipes);
+    }
+  }, [language]);
 
   // Update <html lang="..." dir="..."> so the browser lays the page out right-to-left for Arabic
   useEffect(() => {
@@ -41,7 +63,19 @@ export function LanguageProvider({ children }) {
     return text;
   }
 
-  const value = { language, toggleLanguage, t };
+  // Returns the Arabic version of a recipe ({ name, ingredients, measures, steps }),
+  // or null when the site is in English or no translation exists.
+  function arabicRecipe(meal) {
+    if (language !== 'ar' || !meal) return null;
+    return arabicRecipes[meal.idMeal] || null;
+  }
+
+  // Recipe name in the current language
+  function mealName(meal) {
+    return arabicRecipe(meal)?.name || meal.strMeal;
+  }
+
+  const value = { language, toggleLanguage, t, arabicRecipe, mealName };
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
