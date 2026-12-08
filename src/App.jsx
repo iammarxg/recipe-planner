@@ -1,0 +1,58 @@
+import { HashRouter, Routes, Route } from 'react-router';
+import { AuthProvider } from './contexts/AuthContext';
+import { PlannerProvider } from './contexts/PlannerContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import Search from './pages/Search';
+import RecipeDetails from './pages/RecipeDetails';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Favorites from './pages/Favorites';
+import Planner from './pages/Planner';
+import NotFound from './pages/NotFound';
+
+// We use HashRouter (URLs look like /#/search) instead of BrowserRouter
+// because GitHub Pages cannot serve React routes on page refresh.
+// It works exactly the same way as BrowserRouter.
+function App() {
+  return (
+    <HashRouter>
+      <AuthProvider>
+        <PlannerProvider>
+          <Navbar />
+          <main className="container main">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/recipe/:id" element={<RecipeDetails />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route
+                path="/favorites"
+                element={
+                  <ProtectedRoute>
+                    <Favorites />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/planner"
+                element={
+                  <ProtectedRoute>
+                    <Planner />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
+          <Footer />
+        </PlannerProvider>
+      </AuthProvider>
+    </HashRouter>
+  );
+}
+
+export default App;
