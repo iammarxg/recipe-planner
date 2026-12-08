@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import FormField from '../components/FormField';
 import Message from '../components/Message';
+import { useLanguage } from '../contexts/LanguageContext';
 import { validateEmail, validatePassword, firebaseErrorMessage } from '../utils/validation';
 
 export default function Signup() {
@@ -14,6 +15,7 @@ export default function Signup() {
   const [submitting, setSubmitting] = useState(false);
 
   const { signup } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   function validate() {
@@ -22,7 +24,7 @@ export default function Signup() {
     const passwordError = validatePassword(password);
     if (emailError) newErrors.email = emailError;
     if (passwordError) newErrors.password = passwordError;
-    if (confirm !== password) newErrors.confirm = 'Passwords do not match.';
+    if (confirm !== password) newErrors.confirm = 'errors.passwordsMatch';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }
@@ -37,52 +39,52 @@ export default function Signup() {
       await signup(email.trim(), password);
       navigate('/planner');
     } catch (error) {
-      setFormError(firebaseErrorMessage(error.code));
+      setFormError(t(firebaseErrorMessage(error.code)));
       setSubmitting(false);
     }
   }
 
   return (
     <section className="auth-box">
-      <h1>Create an account</h1>
+      <h1>{t('signup.title')}</h1>
       {formError && <Message type="error">{formError}</Message>}
 
       <form onSubmit={handleSubmit} noValidate>
         <FormField
           id="email"
-          label="Email"
+          label={t('form.email')}
           type="email"
           value={email}
           onChange={setEmail}
-          error={errors.email}
+          error={t(errors.email || '')}
           autoComplete="email"
         />
         <FormField
           id="password"
-          label="Password"
+          label={t('form.password')}
           type="password"
           value={password}
           onChange={setPassword}
-          error={errors.password}
-          hint="At least 6 characters, with at least one letter and one number."
+          error={t(errors.password || '')}
+          hint={t('form.passwordHint')}
           autoComplete="new-password"
         />
         <FormField
           id="confirm"
-          label="Confirm password"
+          label={t('form.confirmPassword')}
           type="password"
           value={confirm}
           onChange={setConfirm}
-          error={errors.confirm}
+          error={t(errors.confirm || '')}
           autoComplete="new-password"
         />
         <button type="submit" className="btn btn-full" disabled={submitting}>
-          {submitting ? 'Creating account...' : 'Sign up'}
+          {submitting ? t('signup.submitting') : t('signup.submit')}
         </button>
       </form>
 
       <p className="center">
-        Already have an account? <Link to="/login">Log in</Link>
+        {t('signup.haveAccount')} <Link to="/login">{t('signup.loginLink')}</Link>
       </p>
     </section>
   );

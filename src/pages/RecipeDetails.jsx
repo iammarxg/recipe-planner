@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router';
-import { getMealById, getIngredients } from '../api/mealdb';
+import { getMealById, getIngredients, getSteps } from '../api/mealdb';
 import { useAuth } from '../contexts/AuthContext';
 import { usePlanner, DAYS } from '../contexts/PlannerContext';
 import Message from '../components/Message';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export default function RecipeDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t, language } = useLanguage();
   const { isFavorite, toggleFavorite, addToPlan } = usePlanner();
 
   const [meal, setMeal] = useState(null);
@@ -26,10 +28,10 @@ export default function RecipeDetails() {
         if (data) {
           setMeal(data);
         } else {
-          setError('This recipe does not exist.');
+          setError('details.notAvailable');
         }
       } catch {
-        setError('Could not load this recipe. Please try again later.');
+        setError('details.loadError');
       } finally {
         setLoading(false);
       }
@@ -40,29 +42,27 @@ export default function RecipeDetails() {
   function handleAddToPlan(e) {
     e.preventDefault();
     const added = addToPlan(day, meal);
-    setPlanMessage(added ? `Added to ${day}.` : `This recipe is already planned for ${day}.`);
+    setPlanMessage(t(added ? 'details.added' : 'details.alreadyPlanned', { day: t(day) }));
   }
 
-  if (loading) return <Message>Loading recipe...</Message>;
+  if (loading) return <Message>{t('details.loading')}</Message>;
   if (error) {
     return (
       <>
-        <Message type="error">{error}</Message>
-        <button className="btn" onClick={() => navigate(-1)}>Go back</button>
+        <Message type="error">{t(error)}</Message>
+        <button className="btn" onClick={() => navigate(-1)}>{t('details.goBack')}</button>
       </>
     );
   }
 
   const ingredients = getIngredients(meal);
-  const steps = meal.strInstructions
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line !== '');
+  const steps = getSteps(meal);
   const favorite = isFavorite(meal.idMeal);
 
   return (
     <article className="details">
-      <button className="link-button" onClick={() => navigate(-1)}>← Back</button>
+      <button className="link-button" onClick={() => navigate(-1)}>{t('details.back')}</button>
+      {language === 'ar' && <Message>{t('details.englishNote')}</Message>}
 
       <div className="details-top">
         <img src={meal.strMealThumb} alt={meal.strMeal} className="details-image" />
@@ -70,8 +70,8 @@ export default function RecipeDetails() {
         <div>
           <h1>{meal.strMeal}</h1>
           <p className="tags">
-            <span className="tag">{meal.strCategory}</span>
-            <span className="tag">{meal.strArea}</span>
+            <span className="tag">{t(meal.strCategory)}</span>
+            {meal.strArea && <span className="tag">{t(meal.strArea)}</span>}
           </p>
 
           {user ? (
@@ -81,11 +81,11 @@ export default function RecipeDetails() {
                 onClick={() => toggleFavorite(meal)}
                 aria-pressed={favorite}
               >
-                {favorite ? '★ Remove from favorites' : '☆ Add to favorites'}
+                {favorite ? t('details.removeFavorite') : t('details.addFavorite')}
               </button>
 
               <form className="plan-form" onSubmit={handleAddToPlan}>
-                <label htmlFor="day-select">Add to meal plan:</label>
+                <label htmlFor="day-select">{t('details.addToPlan')}</label>
                 <select
                   id="day-select"
                   value={day}
@@ -95,24 +95,24 @@ export default function RecipeDetails() {
                   }}
                 >
                   {DAYS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
+                    <option key={d} value={d}>{t(d)}</option>
                   ))}
                 </select>
-                <button type="submit" className="btn btn-outline">Add</button>
+                <button type="submit" className="btn btn-outline">{t('details.add')}</button>
               </form>
               {planMessage && <Message type="success">{planMessage}</Message>}
             </div>
           ) : (
             <Message>
-              <Link to="/login" state={{ from: `/recipe/${meal.idMeal}` }}>Log in</Link> to save
-              this recipe or add it to your meal plan.
+              <Link to="/login" state={{ from: `/recipe/${meal.idMeal}` }}>{t('details.loginLink')}</Link>{' '}
+              {t('details.loginText')}
             </Message>
           )}
 
           {meal.strYoutube && (
             <p>
               <a href={meal.strYoutube} target="_blank" rel="noreferrer">
-                Watch the video on YouTube
+                {t('details.video')}
               </a>
             </p>
           )}
@@ -121,7 +121,7 @@ export default function RecipeDetails() {
 
       <div className="details-body">
         <section aria-labelledby="ingredients-title">
-          <h2 id="ingredients-title">Ingredients</h2>
+          <h2 id="ingredients-title">{t('details.ingredients')}</h2>
           <ul className="ingredients">
             {ingredients.map((item, index) => (
               <li key={index}>
@@ -133,7 +133,7 @@ export default function RecipeDetails() {
         </section>
 
         <section aria-labelledby="steps-title">
-          <h2 id="steps-title">Instructions</h2>
+          <h2 id="steps-title">{t('details.instructions')}</h2>
           <ol className="instructions">
             {steps.map((step, index) => (
               <li key={index}>{step}</li>

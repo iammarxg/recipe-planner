@@ -20,7 +20,7 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif;
   color: var(--text);
   background: var(--background);
   line-height: 1.6;
@@ -189,6 +189,8 @@ select:focus-visible {
 
 .nav-links {
   display: flex;
+  margin-inline-start: auto !important;
+  margin-inline-end: 16px !important;
   align-items: center;
   gap: 20px;
   list-style: none;
@@ -210,6 +212,32 @@ select:focus-visible {
 
 .nav-links a.btn {
   color: #fff;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  order: 3;
+}
+
+.lang-button {
+  background: none;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.lang-button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Arabic text needs a little more line height */
+[dir='rtl'] body {
+  line-height: 1.8;
 }
 
 .menu-button {
@@ -250,6 +278,15 @@ select:focus-visible {
   margin: 0 auto 20px;
 }
 
+.halal-badge {
+  display: inline-block;
+  background: #dcfce7;
+  color: var(--success);
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
 .hero-note {
   margin-top: 16px !important;
 }
@@ -266,7 +303,7 @@ select:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 
 .steps li {
@@ -296,7 +333,7 @@ select:focus-visible {
 
 .search-bar .field-error {
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 
 .chips {
@@ -435,7 +472,7 @@ select:focus-visible {
 
 .measure {
   color: var(--muted);
-  text-align: right;
+  text-align: end;
 }
 
 .instructions li {
