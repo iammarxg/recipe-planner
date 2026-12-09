@@ -1,3 +1,9 @@
+import * as gulf from './regions/gulf.js';
+import * as egyptian from './regions/egyptian.js';
+import * as levant from './regions/levant.js';
+import * as turkish from './regions/turkish.js';
+import * as yemeniMaghreb from './regions/yemeniMaghreb.js';
+
 // Arabic dish names written by our team. These replace the machine translation
 // for well-known Arabic dishes, so they use the names people actually say.
 const arabicNames = {
@@ -95,5 +101,8 @@ const arabicNames = {
   '53254': 'إزمة (سلطة تركية حارة)',
   '53256': 'جاجيك (لبن بالخيار)',
 };
+
+// Names from the region files (src/data/regions/*.js)
+[gulf, egyptian, levant, turkish, yemeniMaghreb].forEach((region) => Object.assign(arabicNames, region.arabicNames));
 
 export default arabicNames;
