@@ -134,10 +134,18 @@ export default function Search() {
 
         {!loading && !error && hasSearched && (
           <>
-            <h2 className="small-title">
-              {meals.length === 1
-                ? t('search.oneResult', { query: query || t(category || cuisine) })
-                : t('search.results', { count: meals.length, query: query || t(category || cuisine) })}
+            <h2 className="small-title results-title">
+              <span>
+                {meals.length === 1
+                  ? t('search.oneResult', { query: query || t(category || cuisine) })
+                  : t('search.results', { count: meals.length, query: query || t(category || cuisine) })}
+              </span>
+              {/* The clicked cuisine's view count, at the far end of the heading */}
+              {!query && cuisine && cuisineViews?.name === cuisine && (
+                <span className="results-views">
+                  👁 {t(cuisineViews.count === 1 ? 'views.one' : 'views.many', { count: cuisineViews.count })}
+                </span>
+              )}
             </h2>
             {meals.length === 0 ? (
               <Message>{t('search.noResults')}</Message>

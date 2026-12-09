@@ -754,3 +754,18 @@ select:focus-visible {
   padding: 0;
   font-size: 0.8rem;
 }
+
+/* Results heading: text at the start, cuisine views at the far end (flips in Arabic) */
+.results-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.results-views {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
