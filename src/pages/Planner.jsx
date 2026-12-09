@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import FavoriteCuisine from '../components/FavoriteCuisine';
+import ViewCount from '../components/ViewCount';
 import { useAuth } from '../contexts/AuthContext';
 import { usePlanner, DAYS } from '../contexts/PlannerContext';
 import Message from '../components/Message';
@@ -55,7 +56,10 @@ export default function Planner() {
                 {plan[day].map((meal) => (
                   <li key={meal.idMeal} className="day-meal">
                     <img src={meal.strMealThumb} alt="" />
-                    <Link to={`/recipe/${meal.idMeal}`}>{mealName(meal)}</Link>
+                    <div className="day-meal-text">
+                      <Link to={`/recipe/${meal.idMeal}`}>{mealName(meal)}</Link>
+                      <ViewCount idMeal={meal.idMeal} className="views views-inline" />
+                    </div>
                     <button
                       className="remove-button"
                       onClick={() => removeFromPlan(day, meal.idMeal)}

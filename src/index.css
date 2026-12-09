@@ -742,3 +742,15 @@ select:focus-visible {
   font-size: 0.85em;
   opacity: 0.85;
 }
+
+.day-meal-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.views-inline {
+  padding: 0;
+  font-size: 0.8rem;
+}
