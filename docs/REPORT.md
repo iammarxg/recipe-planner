@@ -45,6 +45,8 @@ Firebase for user accounts and TheMealDB, a free public API, for recipe data.
 | Arabic language | A button switches the whole site to Arabic with a right-to-left layout, including recipe names, ingredients and steps. |
 | Cuisine browsing | Cuisine buttons (Saudi, Egyptian, Lebanese...) next to the category buttons. |
 | Arabic search | Search in Arabic by name, category, cuisine or ingredient; different spellings (ة/ه, أ/ا, ى/ي) and tashkeel are ignored. |
+| Profile at sign up | Nationality and favorite cuisine are asked at sign up (validated selects) and saved in Firestore; the favorite cuisine is shown after login. |
+| View counts | Opening a dish adds a view (shown on recipe cards); clicking a cuisine adds a view and shows its total. Counts are shared through Firestore using `increment()`. |
 | Shopping list | Combines the ingredients of every planned meal into one checklist that can be ticked off and printed. |
 | Category browsing | Category buttons loaded from the API. |
 | Recipe details | Photo, tags, ingredient list, numbered instructions and YouTube link. |

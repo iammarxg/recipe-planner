@@ -1,15 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import FormField from '../components/FormField';
 import Message from '../components/Message';
 import { useLanguage } from '../contexts/LanguageContext';
+import COUNTRIES from '../data/countries';
+import { getAllMeals } from '../api/mealdb';
 import { validateEmail, validatePassword, firebaseErrorMessage } from '../utils/validation';
 
 export default function Signup() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [nationality, setNationality] = useState('');
+  const [favoriteCuisine, setFavoriteCuisine] = useState('');
+  const [cuisines, setCuisines] = useState([]);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -18,6 +23,13 @@ export default function Signup() {
   const { t } = useLanguage();
   const navigate = useNavigate();
 
+  // Favorite cuisine choices = every cuisine that has recipes on the site
+  useEffect(() => {
+    getAllMeals()
+      .then((meals) => setCuisines([...new Set(meals.map((m) => m.strArea).filter(Boolean))].sort()))
+      .catch(() => setCuisines([]));
+  }, []);
+
   function validate() {
     const newErrors = {};
     const emailError = validateEmail(email);
@@ -25,6 +37,8 @@ export default function Signup() {
     if (emailError) newErrors.email = emailError;
     if (passwordError) newErrors.password = passwordError;
     if (confirm !== password) newErrors.confirm = 'errors.passwordsMatch';
+    if (!nationality) newErrors.nationality = 'errors.nationalityRequired';
+    if (!favoriteCuisine) newErrors.favoriteCuisine = 'errors.cuisineRequired';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }
@@ -36,7 +50,7 @@ export default function Signup() {
 
     setSubmitting(true);
     try {
-      await signup(email.trim(), password);
+      await signup(email.trim(), password, { nationality, favoriteCuisine });
       navigate('/planner');
     } catch (error) {
       setFormError(t(firebaseErrorMessage(error.code)));
@@ -78,6 +92,42 @@ export default function Signup() {
           error={t(errors.confirm || '')}
           autoComplete="new-password"
         />
+        <div className="form-field">
+          <label htmlFor="nationality">{t('signup.nationality')}</label>
+          <select
+            id="nationality"
+            value={nationality}
+            onChange={(e) => setNationality(e.target.value)}
+            className={errors.nationality ? 'input-error' : ''}
+            aria-invalid={errors.nationality ? 'true' : 'false'}
+            aria-describedby={errors.nationality ? 'nationality-error' : undefined}
+          >
+            <option value="">{t('signup.choose')}</option>
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c}>{t(c)}</option>
+            ))}
+          </select>
+          {errors.nationality && <small id="nationality-error" className="field-error">{t(errors.nationality)}</small>}
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="favorite-cuisine">{t('signup.favoriteCuisine')}</label>
+          <select
+            id="favorite-cuisine"
+            value={favoriteCuisine}
+            onChange={(e) => setFavoriteCuisine(e.target.value)}
+            className={errors.favoriteCuisine ? 'input-error' : ''}
+            aria-invalid={errors.favoriteCuisine ? 'true' : 'false'}
+            aria-describedby={errors.favoriteCuisine ? 'cuisine-error' : undefined}
+          >
+            <option value="">{t('signup.choose')}</option>
+            {cuisines.map((c) => (
+              <option key={c} value={c}>{t(c)}</option>
+            ))}
+          </select>
+          {errors.favoriteCuisine && <small id="cuisine-error" className="field-error">{t(errors.favoriteCuisine)}</small>}
+        </div>
+
         <button type="submit" className="btn btn-full" disabled={submitting}>
           {submitting ? t('signup.submitting') : t('signup.submit')}
         </button>

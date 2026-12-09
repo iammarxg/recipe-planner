@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 // Firebase config from: Firebase console > Project settings > Your apps > Web app
 // (This config is public and safe to keep in the code.)
@@ -14,3 +15,5 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+// Firestore database: user profiles and view counts
+export const db = getFirestore(app);

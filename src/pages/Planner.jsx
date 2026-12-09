@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import FavoriteCuisine from '../components/FavoriteCuisine';
 import { useAuth } from '../contexts/AuthContext';
 import { usePlanner, DAYS } from '../contexts/PlannerContext';
 import Message from '../components/Message';
@@ -20,6 +21,8 @@ export default function Planner() {
 
   return (
     <>
+      <FavoriteCuisine />
+
       <div className="section-header">
         <div>
           <h1>{t('planner.title')}</h1>
