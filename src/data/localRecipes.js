@@ -2,21 +2,12 @@
 // They use the same format as TheMealDB, so the rest of the app treats them like API recipes.
 // Photos: Wikimedia Commons (see README for credits), resized and stored in public/images.
 
-// BASE_URL comes from Vite; the fallback lets scripts/translate-recipes.mjs load this file in Node
-const BASE = import.meta.env?.BASE_URL ?? './';
-const img = (name) => `${BASE}images/${name}.jpg`;
-// Used until we add a real photo for the dish
-const PLACEHOLDER = `${BASE}images/placeholder.svg`;
-
-// Turns a list like [['Rice', '2 cups'], ...] into strIngredient1 / strMeasure1 fields
-function withIngredients(recipe, ingredients) {
-  const meal = { ...recipe };
-  ingredients.forEach(([name, measure], index) => {
-    meal[`strIngredient${index + 1}`] = name;
-    meal[`strMeasure${index + 1}`] = measure;
-  });
-  return meal;
-}
+import { img, PLACEHOLDER, withIngredients } from './recipeHelpers.js';
+import gulf from './regions/gulf.js';
+import egyptian from './regions/egyptian.js';
+import levant from './regions/levant.js';
+import turkish from './regions/turkish.js';
+import yemeniMaghreb from './regions/yemeniMaghreb.js';
 
 const recipes = [
   withIngredients(
@@ -1440,5 +1431,8 @@ const recipes = [
     ]
   ),
 ];
+
+// More dishes, one file per region
+recipes.push(...gulf, ...egyptian, ...levant, ...turkish, ...yemeniMaghreb);
 
 export default recipes;
