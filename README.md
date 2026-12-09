@@ -30,6 +30,10 @@ CPIT-405 Internet Applications, Course Project.
 - **Arabic language with right-to-left layout**: one button switches the whole site, including
   recipe names, ingredients and steps (machine-translated into `public/arabic.json`).
 - **Search in Arabic or English**: e.g. "كبسة", "دجاج", "مصرية" (spelling variants like ة/ه and أ/ا are treated the same).
+- **Profile at sign up**: nationality and favorite cuisine (saved in Firestore). After logging in,
+  the Home and Planner pages show your favorite cuisine with a few of its dishes.
+- **View counts** (Firestore, shared by all visitors): each dish counts a view when it is opened and
+  shows the total on its card; each cuisine button counts a view when clicked and shows its total.
 - **Shopping list**: the ingredients of every planned meal in one checklist you can tick off and print.
 - **Favorites**: save and remove recipes.
 - **Weekly meal planner**: add recipes to any day of the week, remove them, or clear the week.
@@ -141,6 +145,30 @@ This builds the app into `dist/` and pushes it to the `gh-pages` branch.
 
 The app uses `HashRouter` (URLs like `/#/search`) and `base: './'` in `vite.config.js`,
 so pages keep working when you refresh them on GitHub Pages.
+
+### Firestore setup (needed for profiles and view counts)
+
+1. Firebase console > **Build > Firestore Database > Create database** (production mode, any location).
+2. Open the **Rules** tab, paste these rules and click **Publish**:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // each user can only read and change their own profile
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // view counters: anyone can read them and add views
+    match /stats/{name} {
+      allow read: if true;
+      allow write: if name in ['meals', 'cuisines'];
+    }
+  }
+}
+```
+
+Until Firestore is enabled the site still works: profiles are kept in the browser and view counts are hidden.
 
 ### Where the recipes come from
 

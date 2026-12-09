@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import FavoriteCuisine from '../components/FavoriteCuisine';
 import { Link, useNavigate } from 'react-router';
 import { getRandomMeal, getAllMeals, pickRandom, HALAL_CUISINES } from '../api/mealdb';
 import { useAuth } from '../contexts/AuthContext';
@@ -63,6 +64,8 @@ export default function Home() {
           </p>
         )}
       </section>
+
+      <FavoriteCuisine />
 
       <section className="section" aria-labelledby="random-title">
         <div className="section-header">

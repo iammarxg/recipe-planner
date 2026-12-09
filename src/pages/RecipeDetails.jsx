@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { addMealView } from '../api/firestore';
 import { Link, useParams, useNavigate } from 'react-router';
 import { getMealById, getIngredients, getSteps } from '../api/mealdb';
 import { useAuth } from '../contexts/AuthContext';
@@ -18,6 +19,16 @@ export default function RecipeDetails() {
   const [error, setError] = useState('');
   const [day, setDay] = useState(DAYS[0]);
   const [planMessage, setPlanMessage] = useState('');
+
+  // Count one view each time a dish is opened (the ref stops React's development
+  // double-run from counting twice)
+  const countedId = useRef(null);
+  useEffect(() => {
+    if (countedId.current !== id) {
+      countedId.current = id;
+      addMealView(id);
+    }
+  }, [id]);
 
   useEffect(() => {
     async function fetchMeal() {

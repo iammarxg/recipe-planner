@@ -11,6 +11,7 @@ import SearchBar from '../components/SearchBar';
 import RecipeGrid from '../components/RecipeGrid';
 import Message from '../components/Message';
 import { useLanguage } from '../contexts/LanguageContext';
+import { addCuisineView } from '../api/firestore';
 
 export default function Search() {
   // The search is saved in the URL (?q=pasta, ?category=Beef or ?cuisine=Turkish),
@@ -25,6 +26,16 @@ export default function Search() {
   const [meals, setMeals] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // View count of the cuisine the user just clicked: { name, count }
+  const [cuisineViews, setCuisineViews] = useState(null);
+
+  // Clicking a cuisine counts one view, then shows the total next to that cuisine
+  async function handleCuisineClick(name) {
+    setSearchParams({ cuisine: name });
+    setCuisineViews(null);
+    const count = await addCuisineView(name);
+    if (count !== null) setCuisineViews({ name, count });
+  }
 
   // Load the category list once when the page opens
   useEffect(() => {
@@ -88,9 +99,14 @@ export default function Search() {
               key={name}
               className={name === cuisine ? 'chip active' : 'chip'}
               aria-pressed={name === cuisine}
-              onClick={() => setSearchParams({ cuisine: name })}
+              onClick={() => handleCuisineClick(name)}
             >
               {t(name)}
+              {cuisineViews?.name === name && name === cuisine && (
+                <span className="chip-views">
+                  👁 {t(cuisineViews.count === 1 ? 'views.one' : 'views.many', { count: cuisineViews.count })}
+                </span>
+              )}
             </button>
           ))}
         </div>
