@@ -202,7 +202,7 @@ file, and the app checks it every 60 seconds; when it changes, the page reloads 
 ## Project report
 
 The full project report is in [docs/Recipe-Planner-Report.pdf](docs/Recipe-Planner-Report.pdf)
-(source: `docs/report/report.html`, printed to PDF with Chrome).
+(editable Word version: [docs/Recipe-Planner-Report.docx](docs/Recipe-Planner-Report.docx)).
 
 ## Notes
 
