@@ -187,19 +187,22 @@ file, and the app checks it every 60 seconds; when it changes, the page reloads 
 
 ## Screenshots
 
-<!-- TODO: take screenshots and save them in a "screenshots" folder -->
-
-| Home | Search |
+| Home | Search by cuisine |
 | --- | --- |
-| ![Home page](screenshots/home.png) | ![Search results](screenshots/search.png) |
+| ![Home page with search and a random recipe idea](screenshots/home.jpg) | ![Saudi Arabian recipes with view counts](screenshots/search.jpg) |
 
-| Recipe details | Meal planner |
+| Recipe details | Arabic (right-to-left) |
 | --- | --- |
-| ![Recipe details page](screenshots/details.png) | ![Weekly meal planner](screenshots/planner.png) |
+| ![Mansaf recipe details page](screenshots/details.jpg) | ![The Mansaf recipe in Arabic](screenshots/arabic.jpg) |
 
-| Login | Mobile view |
+| Sign up with validation | Mobile view |
 | --- | --- |
-| ![Login form](screenshots/login.png) | ![Mobile layout](screenshots/mobile.png) |
+| ![Sign up form showing validation errors](screenshots/signup.jpg) | ![Search results on a phone](screenshots/mobile.jpg) |
+
+## Project report
+
+The full project report is in [docs/Recipe-Planner-Report.pdf](docs/Recipe-Planner-Report.pdf)
+(source: `docs/report/report.html`, printed to PDF with Chrome).
 
 ## Notes
 

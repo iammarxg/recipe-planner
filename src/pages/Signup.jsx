@@ -4,8 +4,8 @@ import { useAuth } from '../contexts/AuthContext';
 import FormField from '../components/FormField';
 import Message from '../components/Message';
 import { useLanguage } from '../contexts/LanguageContext';
-import COUNTRIES from '../data/countries';
-import { getAllMeals } from '../api/mealdb';
+import NATIONALITIES from '../data/countries';
+import { getAllMeals, HALAL_CUISINES } from '../api/mealdb';
 import { validateEmail, validatePassword, firebaseErrorMessage } from '../utils/validation';
 
 export default function Signup() {
@@ -20,14 +20,18 @@ export default function Signup() {
   const [submitting, setSubmitting] = useState(false);
 
   const { signup } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
 
-  // Favorite cuisine choices = every cuisine that has recipes on the site
+  // Favorite cuisine choices = the cuisines users can browse on the site (the cuisine buttons),
+  // keeping only the ones that really have recipes
   useEffect(() => {
     getAllMeals()
-      .then((meals) => setCuisines([...new Set(meals.map((m) => m.strArea).filter(Boolean))].sort()))
-      .catch(() => setCuisines([]));
+      .then((meals) => {
+        const withRecipes = new Set(meals.map((m) => m.strArea));
+        setCuisines(HALAL_CUISINES.filter((c) => withRecipes.has(c)));
+      })
+      .catch(() => setCuisines(HALAL_CUISINES));
   }, []);
 
   function validate() {
@@ -103,8 +107,8 @@ export default function Signup() {
             aria-describedby={errors.nationality ? 'nationality-error' : undefined}
           >
             <option value="">{t('signup.choose')}</option>
-            {COUNTRIES.map((c) => (
-              <option key={c} value={c}>{t(c)}</option>
+            {NATIONALITIES.map(([english, arabic]) => (
+              <option key={english} value={english}>{language === 'ar' ? arabic : english}</option>
             ))}
           </select>
           {errors.nationality && <small id="nationality-error" className="field-error">{t(errors.nationality)}</small>}

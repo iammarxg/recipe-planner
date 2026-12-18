@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe Planner – CPIT-405 Project Report</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: #7c2d12; line-height: 1.25; }
+  h2 { font-size: 16pt; border-bottom: 2px solid #f3d9c4; padding-bottom: 4px; margin: 26px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; page-break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #e5d5c8; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #fdf1e7; color: #7c2d12; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; background: #f6efe9; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 8.5pt; background: #f6efe9; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; page-break-inside: avoid; }
+  figure { margin: 10px 0 14px; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #e5d5c8; border-radius: 6px; }
+  figure.small img { max-height: 115mm; }
+  figcaption { font-size: 9pt; color: #6b7280; margin-top: 4px; }
+  .page-break { page-break-before: always; }
+  a { color: #b45309; }
+
+  /* Cover page */
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .cover .uni { font-size: 11pt; color: #4b5563; line-height: 1.6; }
+  .cover h1 { font-size: 34pt; margin: 0 0 6px; }
+  .cover .subtitle { font-size: 14pt; color: #4b5563; margin-bottom: 4px; }
+  .cover .course { font-size: 12pt; margin-top: 18px; }
+  .cover table { width: 75%; margin: 0 auto; font-size: 11.5pt; }
+  .cover th, .cover td { text-align: center; padding: 8px; }
+  .cover .links { font-size: 10.5pt; color: #4b5563; line-height: 1.8; }
+  .toc ol { columns: 2; column-gap: 30px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<section class="cover">
+  <div class="uni">
+    King Abdulaziz University<br>
+    Faculty of Computing and Information Technology<br>
+    Department of Information Technology
+  </div>
+
+  <div>
+    <h1>🍲 Recipe Planner</h1>
+    <div class="subtitle">A halal recipe finder and weekly meal planner in English and Arabic</div>
+    <div class="course"><strong>CPIT-405 Internet Applications</strong> – Course Project Report<br>Instructor: Dr. Reda</div>
+  </div>
+
+  <div>
+    <table>
+      <tr><th>Team member</th><th>Student ID</th><th>Role</th></tr>
+      <tr><td>Abdulaziz Alharbi</td><td>2336488</td><td>Authentication &amp; routing</td></tr>
+      <tr><td>Abdullah Zaylaee</td><td>2339737</td><td>API &amp; recipes</td></tr>
+      <tr><td>Ammar Alghamdi</td><td>2335805</td><td>Planner, design &amp; deployment</td></tr>
+    </table>
+  </div>
+
+  <div class="links">
+    Live website: <a href="https://recipes.jeddah.dev">https://recipes.jeddah.dev</a><br>
+    Source code: <a href="https://github.com/iammarxg/recipe-planner">https://github.com/iammarxg/recipe-planner</a><br>
+    December 2026
+  </div>
+</section>
+
+<!-- ===================== CONTENTS ===================== -->
+<section class="page-break toc">
+  <h2>Contents</h2>
+  <ol>
+    <li>Introduction and Problem</li>
+    <li>Objectives and Target Users</li>
+    <li>Features</li>
+    <li>Technologies Used</li>
+    <li>System Design</li>
+    <li>API Integration and Recipe Data</li>
+    <li>Authentication, Protected Routes and Firestore</li>
+    <li>User Interface and Design</li>
+    <li>Arabic Language and Right-to-Left Layout</li>
+    <li>Form Validation and User Events</li>
+    <li>Accessibility</li>
+    <li>Testing</li>
+    <li>Deployment</li>
+    <li>How the Project Meets the Rubric</li>
+    <li>Challenges and Solutions</li>
+    <li>Team Contributions</li>
+    <li>Future Work</li>
+    <li>Conclusion</li>
+    <li>References</li>
+  </ol>
+
+  <h2>1. Introduction and Problem</h2>
+  <p>Every day, students and families spend time deciding what to cook. Most recipe websites are in English, are full of
+    adverts, and mix in recipes that contain pork or alcohol. For Muslim users in Saudi Arabia this means checking every
+    ingredient by hand, and Arabic and Middle Eastern dishes are hard to find.</p>
+  <p><strong>Recipe Planner</strong> solves this with one simple website where users can find halal recipes from all over
+    the world, including more than a hundred Saudi, Gulf, Egyptian, Levantine, Turkish, Yemeni and North African dishes,
+    read them in English or Arabic, save favorites, plan meals for every day of the week and turn the plan into a
+    shopping list.</p>
+
+  <h2>2. Objectives and Target Users</h2>
+  <h3>Objectives</h3>
+  <ul>
+    <li>Build a React single-page application that meets the course requirements: user authentication, protected routes and an external API.</li>
+    <li>Show only halal recipes, automatically.</li>
+    <li>Support Arabic and English, including a right-to-left layout.</li>
+    <li>Let logged-in users save favorites, plan a week of meals and get a shopping list.</li>
+    <li>Keep the code simple, readable and close to what we learned in the course.</li>
+  </ul>
+  <h3>Target users</h3>
+  <ul>
+    <li>University students who cook for themselves.</li>
+    <li>Families who plan meals for the week.</li>
+    <li>Arabic speakers who prefer reading recipes in Arabic.</li>
+  </ul>
+</section>
+
+<!-- ===================== FEATURES ===================== -->
+<section class="page-break">
+  <h2>3. Features</h2>
+  <table>
+    <tr><th style="width:28%">Feature</th><th>Description</th></tr>
+    <tr><td>Sign up / log in / log out</td><td>Email and password accounts with Firebase Authentication. Sign up also asks for nationality (all nationalities) and favorite cuisine.</td></tr>
+    <tr><td>Protected routes</td><td>Favorites, Meal Planner and Shopping List are only for logged-in users. Guests are sent to the login page and returned to the page they wanted afterwards.</td></tr>
+    <tr><td>Recipe search</td><td>Search in English or Arabic by recipe name, category, cuisine or ingredient. For example, "pasta" returns the whole Pasta category and "دجاج" returns chicken dishes.</td></tr>
+    <tr><td>Browse by cuisine and category</td><td>Buttons for 21 Arab and Muslim-world cuisines and 13 categories.</td></tr>
+    <tr><td>Halal only</td><td>Recipes with pork, alcohol, gelatin and similar ingredients are removed automatically.</td></tr>
+    <tr><td>732 recipes</td><td>613 halal recipes from TheMealDB plus 119 recipes written by our team for Arabic and Middle Eastern dishes, each matched to its country.</td></tr>
+    <tr><td>Recipe details</td><td>Photo, category and cuisine tags, ingredient list with amounts, numbered steps and a YouTube link when available.</td></tr>
+    <tr><td>Arabic language</td><td>One button switches the whole site to Arabic with a right-to-left layout, including every recipe's name, ingredients and steps.</td></tr>
+    <tr><td>Favorites</td><td>Save and remove favorite recipes.</td></tr>
+    <tr><td>Weekly meal planner</td><td>Add recipes to any day from Sunday to Saturday, remove them or clear the week. The same recipe cannot be added twice to one day.</td></tr>
+    <tr><td>Shopping list</td><td>Combines the ingredients of every planned meal into one checklist that can be ticked off and printed.</td></tr>
+    <tr><td>Favorite cuisine</td><td>After logging in, the Home and Planner pages show the user's favorite cuisine with a few of its dishes.</td></tr>
+    <tr><td>View counts</td><td>Each dish counts a view when it is opened and shows the total on its card. Each cuisine button counts a view when clicked and shows its total.</td></tr>
+    <tr><td>Random recipe idea</td><td>The Home page suggests a random recipe with a "Show another" button.</td></tr>
+    <tr><td>Keyboard shortcuts</td><td><code>/</code> jumps to the search box from anywhere, <code>Escape</code> clears it.</td></tr>
+    <tr><td>Responsive design</td><td>Works on phones, tablets and desktops, with a mobile menu below 800px.</td></tr>
+    <tr><td>Fast updates</td><td>The site checks for a new version every minute and reloads itself, so changes appear for visitors within about a minute of being deployed.</td></tr>
+  </table>
+
+  <figure>
+    <img src="../../screenshots/home.jpg" alt="Home page">
+    <figcaption>Figure 1 – Home page with search, halal badge and a random recipe idea</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== TECHNOLOGIES & DESIGN ===================== -->
+<section class="page-break">
+  <h2>4. Technologies Used</h2>
+  <table>
+    <tr><th style="width:28%">Technology</th><th>Used for</th></tr>
+    <tr><td>React 19 + Vite</td><td>User interface, built from function components and hooks.</td></tr>
+    <tr><td>React Router 7</td><td>Pages and navigation (<code>HashRouter</code>, <code>Routes</code>, <code>NavLink</code>, <code>useParams</code>, <code>useSearchParams</code>, <code>useNavigate</code>).</td></tr>
+    <tr><td>Firebase Authentication</td><td>Sign up, log in and log out with email and password.</td></tr>
+    <tr><td>Firebase Firestore</td><td>User profiles (nationality, favorite cuisine) and the shared view counters.</td></tr>
+    <tr><td>TheMealDB API</td><td>External recipe API (free, no key needed).</td></tr>
+    <tr><td>Plain CSS</td><td>All styling, with CSS variables, Flexbox, Grid, media queries and logical properties for right-to-left.</td></tr>
+    <tr><td>localStorage</td><td>Favorites, meal plan, shopping list ticks and language choice, saved per user.</td></tr>
+    <tr><td>GitHub Pages + gh-pages</td><td>Hosting, with the custom domain <code>recipes.jeddah.dev</code>.</td></tr>
+  </table>
+
+  <h2>5. System Design</h2>
+  <h3>5.1 Architecture</h3>
+  <pre>
+ Browser (React app)
+  ├─ LanguageProvider   → language, t() translations, Arabic recipe text
+  │   └─ AuthProvider   → user, profile, signup / login / logout   ──► Firebase Auth + Firestore
+  │       └─ PlannerProvider → favorites + weekly plan             ──► localStorage
+  │           ├─ Navbar, Footer
+  │           └─ Routes → pages (Home, Search, RecipeDetails, Favorites, Planner, ShoppingList ...)
+  │                         └─ src/api/mealdb.js ──► public/recipes.json + TheMealDB API
+  └─ useUpdateCheck  → reloads the page when a new version is deployed</pre>
+
+  <h3>5.2 Pages and Routes</h3>
+  <table>
+    <tr><th>Route</th><th>Page</th><th>Access</th></tr>
+    <tr><td><code>/</code></td><td>Home</td><td>Public</td></tr>
+    <tr><td><code>/search</code></td><td>Search (by text, <code>?category=</code> or <code>?cuisine=</code>)</td><td>Public</td></tr>
+    <tr><td><code>/recipe/:id</code></td><td>Recipe details</td><td>Public (saving needs login)</td></tr>
+    <tr><td><code>/login</code>, <code>/signup</code></td><td>Log in, Sign up</td><td>Public</td></tr>
+    <tr><td><code>/favorites</code></td><td>My favorites</td><td>Protected</td></tr>
+    <tr><td><code>/planner</code></td><td>Weekly meal planner</td><td>Protected</td></tr>
+    <tr><td><code>/shopping-list</code></td><td>Shopping list from the plan</td><td>Protected</td></tr>
+    <tr><td><code>*</code></td><td>404 Not Found</td><td>Public</td></tr>
+  </table>
+
+  <h3>5.3 Components and Props</h3>
+  <table>
+    <tr><th style="width:26%">Component</th><th>Purpose and props</th></tr>
+    <tr><td><code>RecipeCard</code></td><td>Photo, name and view count of one dish. Props: <code>meal</code>, and <code>children</code> for page-specific buttons (e.g. "Remove" on Favorites).</td></tr>
+    <tr><td><code>RecipeGrid</code></td><td>Responsive grid of cards. Prop: <code>meals</code>.</td></tr>
+    <tr><td><code>SearchBar</code></td><td>Validated search form with keyboard shortcuts. Props: <code>initialValue</code>, <code>onSearch</code> (callback to the parent).</td></tr>
+    <tr><td><code>FormField</code></td><td>Labelled input with hint and error message. Props: <code>id</code>, <code>label</code>, <code>type</code>, <code>value</code>, <code>onChange</code>, <code>error</code>, <code>hint</code>.</td></tr>
+    <tr><td><code>Message</code></td><td>Info, success or error box (<code>role="alert"</code> for errors). Props: <code>type</code>, <code>children</code>.</td></tr>
+    <tr><td><code>ViewCount</code></td><td>"👁 12 views" label. Props: <code>idMeal</code>, <code>className</code>.</td></tr>
+    <tr><td><code>ProtectedRoute</code></td><td>Redirects guests to <code>/login</code>. Prop: <code>children</code>.</td></tr>
+    <tr><td><code>Navbar</code>, <code>Footer</code>, <code>FavoriteCuisine</code></td><td>Site navigation with language button and mobile menu; credits; the user's favorite cuisine panel.</td></tr>
+  </table>
+
+  <h3>5.4 State Management</h3>
+  <ul>
+    <li><strong>Local state (<code>useState</code>)</strong> for form inputs, errors, loading flags and fetched data in each page.</li>
+    <li><strong>Context API</strong> for shared state: <code>AuthContext</code> (user and profile), <code>PlannerContext</code> (favorites and plan) and <code>LanguageContext</code> (language and translations).</li>
+    <li><strong>Side effects (<code>useEffect</code>)</strong> to fetch data, save to localStorage and update <code>&lt;html dir lang&gt;</code>.</li>
+    <li><strong>URL state</strong>: the search text, category and cuisine are kept in the URL, so Back and refresh keep the results.</li>
+    <li><strong>Custom hooks</strong>: <code>useMealViews</code> and <code>useUpdateCheck</code>.</li>
+  </ul>
+</section>
+
+<!-- ===================== API ===================== -->
+<section class="page-break">
+  <h2>6. API Integration and Recipe Data</h2>
+  <p>All recipe requests are in one file, <code>src/api/mealdb.js</code>. TheMealDB's own search only matches recipe names
+    (searching "pasta" found one recipe) and its category lists do not include ingredients, so the halal filter could not
+    check them. We therefore work with the full list of recipes and search it ourselves:</p>
+  <ol>
+    <li><strong>Saved copy:</strong> before every deploy, <code>scripts/cache-recipes.mjs</code> downloads every recipe from TheMealDB
+      (<code>search.php?f=a</code> … <code>z</code>), removes non-halal ones and saves them to <code>public/recipes.json</code>.
+      The site loads this one file first, so it is fast and still works if TheMealDB is down.</li>
+    <li><strong>Live check:</strong> after the saved copy loads, the site asks TheMealDB in the background for any recipe added
+      since the last deploy and adds it straight away. If the saved copy fails, the live API is used instead.</li>
+    <li><strong>Our recipes:</strong> 119 dishes written by our team (<code>src/data/localRecipes.js</code> and <code>src/data/regions/</code>) use
+      the same format as TheMealDB, so the rest of the app treats them the same.</li>
+    <li><strong>Lookup:</strong> a recipe that is not in the list is fetched with <code>lookup.php?i=ID</code> and still checked for halal.</li>
+  </ol>
+  <h3>Error handling</h3>
+  <ul>
+    <li>Every request checks <code>response.ok</code> and throws an error if it failed.</li>
+    <li>Pages use <code>try / catch / finally</code> to show a friendly message and stop the loading indicator.</li>
+    <li>An empty or <code>null</code> result shows "No recipes found".</li>
+    <li>The Search page ignores old responses if the user searches again quickly, so results never appear out of order.</li>
+    <li>A failed download clears the cached promise so the next attempt tries again.</li>
+  </ul>
+  <h3>Data quality work</h3>
+  <ul>
+    <li><strong>Halal filter</strong> (<code>src/utils/halal.js</code>): every ingredient is checked against a word list (pork, bacon, ham, lard, gelatin, wine, beer, rum and more). Vinegar and turkey ham are allowed.</li>
+    <li><strong>Clean steps</strong> (<code>src/utils/recipeText.js</code>): some API recipes already number their steps ("STEP 1", "1."), which showed double numbers. <code>getSteps()</code> removes them.</li>
+    <li><strong>Cuisine fixes</strong> (<code>src/data/cuisineFixes.js</code>): we checked every recipe's country and corrected 158 of them (for example Mandi → Yemeni, Hummus → Lebanese).</li>
+  </ul>
+
+  <figure>
+    <img src="../../screenshots/search.jpg" alt="Search page browsing Saudi Arabian recipes">
+    <figcaption>Figure 2 – Browsing Saudi Arabian recipes, with cuisine and dish view counts</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== AUTH ===================== -->
+<section class="page-break">
+  <h2>7. Authentication, Protected Routes and Firestore</h2>
+  <p>We followed the pattern from the course: an <code>AuthContext</code> listens to Firebase with <code>onAuthStateChanged</code>
+    and gives every component <code>user</code>, <code>signup</code>, <code>login</code> and <code>logout</code>.
+    While Firebase checks the session, a loading message is shown so protected pages never flash.</p>
+  <p><code>ProtectedRoute</code> wraps the Favorites, Meal Planner and Shopping List routes. A guest is redirected to
+    <code>/login</code> with the page they wanted saved in <code>state.from</code>, and after logging in they are sent back to it.</p>
+  <p>At sign up, the nationality and favorite cuisine are saved in Firestore under <code>users/{uid}</code>. Firestore
+    security rules only let each user read and change their own profile. View counts are stored in two shared
+    documents (<code>stats/meals</code> and <code>stats/cuisines</code>) and increased with Firestore's
+    <code>increment(1)</code>, so two visitors at the same time are both counted.</p>
+  <pre>
+match /users/{uid}   { allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid; }
+match /stats/{name}  { allow read: if true;  allow write: if name in ['meals', 'cuisines']; }</pre>
+  <p>Favorites, the weekly plan and shopping-list ticks are saved in <code>localStorage</code> under each user's Firebase ID,
+    so every account on the same browser has its own data.</p>
+
+  <figure class="small">
+    <img src="../../screenshots/signup.jpg" alt="Sign up form showing validation errors">
+    <figcaption>Figure 3 – Sign up form with validation messages, nationality and favorite cuisine</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== UI / ARABIC ===================== -->
+<section class="page-break">
+  <h2>8. User Interface and Design</h2>
+  <ul>
+    <li>Warm food colors defined once as CSS variables, with cards, rounded buttons and clear spacing.</li>
+    <li>CSS Grid for recipe cards (<code>auto-fill, minmax(...)</code>) and Flexbox for the navbar and forms.</li>
+    <li>Media queries at 800px (mobile menu, one-column details page) and 480px (smaller text and spacing).</li>
+    <li>Loading, empty and error states on every page that loads data.</li>
+    <li>A print style for the shopping list hides the navbar, footer and buttons.</li>
+  </ul>
+
+  <figure>
+    <img src="../../screenshots/details.jpg" alt="Recipe details page for Mansaf">
+    <figcaption>Figure 4 – Recipe details page (Mansaf)</figcaption>
+  </figure>
+
+  <h2>9. Arabic Language and Right-to-Left Layout</h2>
+  <ul>
+    <li>All interface text goes through a <code>t('key')</code> function with English and Arabic dictionaries (<code>src/i18n/translations.js</code>).</li>
+    <li>Switching language sets <code>&lt;html lang="ar" dir="rtl"&gt;</code>, so the browser mirrors the layout. CSS uses logical properties (<code>margin-inline-start</code>, <code>text-align: start</code>) so nothing needs separate right-to-left rules.</li>
+    <li>Recipe names, ingredients, amounts and steps for all 732 recipes are in <code>public/arabic.json</code>, loaded only when Arabic is chosen or an Arabic word is searched. Well-known dishes use hand-written names (كبسة، مندي، كشري، منسف).</li>
+    <li>Arabic search works whatever the site language, and treats spelling variants (ة/ه, أ/ا, ى/ي) and tashkeel as the same.</li>
+  </ul>
+</section>
+
+<section class="page-break">
+  <figure>
+    <img src="../../screenshots/arabic.jpg" alt="The Mansaf recipe in Arabic with a right-to-left layout">
+    <figcaption>Figure 5 – The same recipe in Arabic, with the whole layout mirrored right-to-left</figcaption>
+  </figure>
+
+  <h2>10. Form Validation and User Events</h2>
+  <table>
+    <tr><th style="width:24%">Form</th><th>Validation</th></tr>
+    <tr><td>Search</td><td>At least 2 characters; English or Arabic letters only.</td></tr>
+    <tr><td>Log in</td><td>Email required and valid; password required. Firebase error codes are turned into clear messages.</td></tr>
+    <tr><td>Sign up</td><td>Valid email; password of 6+ characters with a letter and a number; passwords must match; nationality and favorite cuisine must be chosen.</td></tr>
+    <tr><td>Add to plan</td><td>A recipe already planned for that day shows a message instead of being added twice.</td></tr>
+  </table>
+  <p>Errors are shown under each field, linked with <code>aria-describedby</code> and marked with <code>aria-invalid</code>.</p>
+  <h3>User events handled</h3>
+  <ul>
+    <li><strong>Mouse:</strong> clicks on buttons, cuisine and category chips, cards, favorites, plan and remove buttons, the language button and the mobile menu.</li>
+    <li><strong>Keyboard:</strong> a global <code>keydown</code> listener moves focus to search when <code>/</code> is pressed; <code>Escape</code> clears the search; Enter submits forms.</li>
+    <li><strong>Form events:</strong> <code>onChange</code> on every input and select, <code>onSubmit</code> with <code>preventDefault()</code>.</li>
+    <li><strong>Checkbox events</strong> on the shopping list, saved straight away.</li>
+  </ul>
+
+  <h2>11. Accessibility</h2>
+  <ul>
+    <li>Semantic HTML: <code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code>, <code>article</code>, <code>footer</code>, headings in order, lists for ingredients and steps.</li>
+    <li>Alt text on every recipe image (in the current language).</li>
+    <li>Every input and select has a <code>&lt;label&gt;</code>; error messages are announced to screen readers.</li>
+    <li><code>aria-pressed</code> on chip buttons, <code>aria-label</code> on icon buttons, <code>aria-live</code> on search results.</li>
+    <li>Visible focus styles and full keyboard navigation; <code>lang</code> and <code>dir</code> set for screen readers.</li>
+  </ul>
+</section>
+
+<!-- ===================== TESTING / DEPLOYMENT ===================== -->
+<section class="page-break">
+  <h2>12. Testing</h2>
+  <p>We tested the site by hand in the browser in English and Arabic, on desktop and phone sizes.</p>
+  <table>
+    <tr><th>#</th><th>Test</th><th>Expected result</th><th>Result</th></tr>
+    <tr><td>1</td><td>Search "pasta"</td><td>Pasta category recipes (13), including Kabsah Macarona</td><td>Pass</td></tr>
+    <tr><td>2</td><td>Search "pork"</td><td>No results</td><td>Pass</td></tr>
+    <tr><td>3</td><td>Open a pork recipe by its URL (<code>/recipe/53044</code>)</td><td>"This recipe is not available"</td><td>Pass</td></tr>
+    <tr><td>4</td><td>Search "كبسة" with the site in English</td><td>Kabsa dishes</td><td>Pass</td></tr>
+    <tr><td>5</td><td>Search "حلبة" (fenugreek)</td><td>Dishes using fenugreek, e.g. Saltah</td><td>Pass</td></tr>
+    <tr><td>6</td><td>Search with 1 letter or numbers</td><td>Validation message, no search</td><td>Pass</td></tr>
+    <tr><td>7</td><td>Submit empty sign-up form</td><td>A message under every field</td><td>Pass</td></tr>
+    <tr><td>8</td><td>Open <code>/planner</code> while logged out</td><td>Redirect to login</td><td>Pass</td></tr>
+    <tr><td>9</td><td>Switch to Arabic</td><td>Whole site in Arabic, right-to-left, recipe text in Arabic</td><td>Pass</td></tr>
+    <tr><td>10</td><td>Open a dish, then return</td><td>Its card shows one more view</td><td>Pass</td></tr>
+    <tr><td>11</td><td>Click a cuisine button</td><td>View count shown on that button and in the results heading</td><td>Pass</td></tr>
+    <tr><td>12</td><td>Phone width (375px)</td><td>Mobile menu, one-column cards, no sideways scrolling</td><td>Pass</td></tr>
+    <tr><td>13</td><td>Unknown address (<code>/#/abc</code>)</td><td>404 page with a link home</td><td>Pass</td></tr>
+    <tr><td>14</td><td>Deploy a change</td><td>Open pages reload with the new version within about a minute</td><td>Pass</td></tr>
+  </table>
+
+  <figure class="small">
+    <img src="../../screenshots/mobile.jpg" alt="Search results on a phone screen" style="max-height:105mm">
+    <figcaption>Figure 6 – Search results on a phone</figcaption>
+  </figure>
+</section>
+
+<section class="page-break">
+  <h2>13. Deployment</h2>
+  <ol>
+    <li><code>vite.config.js</code> uses <code>base: './'</code> so file paths work on GitHub Pages, and the app uses <code>HashRouter</code> so refreshing any page works.</li>
+    <li><code>npm run deploy</code> first runs <code>predeploy</code> (refresh <code>recipes.json</code>, then <code>vite build</code>) and then publishes <code>dist/</code> to the <code>gh-pages</code> branch.</li>
+    <li>The custom domain <code>recipes.jeddah.dev</code> is set with a <code>CNAME</code> file and a DNS CNAME record pointing to GitHub Pages.</li>
+    <li>The domain is added to Firebase's authorized domains so login works online.</li>
+    <li>Each build writes <code>version.json</code>. The <code>useUpdateCheck</code> hook checks it every minute and reloads the page when it changes, so visitors do not keep an old version from the browser cache.</li>
+  </ol>
+
+  <h2>14. How the Project Meets the Rubric</h2>
+  <table>
+    <tr><th style="width:24%">Criterion</th><th>Where it is in the project</th></tr>
+    <tr><td>1. HTML</td><td>Semantic layout elements, headings, lists and tables (Section 11).</td></tr>
+    <tr><td>2. CSS</td><td>Plain CSS with variables, Grid, Flexbox, media queries and right-to-left support (Section 8).</td></tr>
+    <tr><td>3. JS interactivity &amp; validation</td><td>Search, sign up and login validation; planner, favorites, shopping list, language switch (Section 10).</td></tr>
+    <tr><td>4. User events</td><td>Mouse, keyboard shortcuts, form and checkbox events (Section 10).</td></tr>
+    <tr><td>5. React components</td><td>Reusable components such as <code>RecipeCard</code>, <code>RecipeGrid</code>, <code>FormField</code>, <code>Message</code>, <code>ViewCount</code> (Section 5.3).</td></tr>
+    <tr><td>6. Props</td><td>Data and callbacks passed down (<code>meal</code>, <code>meals</code>, <code>onSearch</code>, <code>children</code>) (Section 5.3).</td></tr>
+    <tr><td>7. State management</td><td><code>useState</code>, <code>useEffect</code>, three contexts, URL state, custom hooks (Section 5.4).</td></tr>
+    <tr><td>8. Routing</td><td>9 routes, <code>NavLink</code> highlighting, URL parameters, protected routes, 404 page (Section 5.2).</td></tr>
+    <tr><td>9. API fetching</td><td>TheMealDB with saved copy, background check and full error handling (Section 6).</td></tr>
+    <tr><td>10. Key features</td><td>Authentication, protected routes and API integration all working, plus extra features (Section 3).</td></tr>
+    <tr><td>11. Deployment</td><td>GitHub Pages with a custom domain (Section 13).</td></tr>
+    <tr><td>12. Documentation</td><td>README with description, build and deploy instructions and screenshots.</td></tr>
+    <tr><td>13. Accessibility</td><td>Semantic tags, alt text, labels, ARIA attributes, keyboard use (Section 11).</td></tr>
+  </table>
+</section>
+
+<!-- ===================== CHALLENGES / TEAM ===================== -->
+<section class="page-break">
+  <h2>15. Challenges and Solutions</h2>
+  <table>
+    <tr><th style="width:40%">Challenge</th><th>Solution</th></tr>
+    <tr><td>Refreshing a page on GitHub Pages gave a 404 error</td><td>Used <code>HashRouter</code> instead of <code>BrowserRouter</code>.</td></tr>
+    <tr><td>Searching "pasta" returned only one recipe</td><td>Load all recipes once and also match categories, cuisines and ingredients.</td></tr>
+    <tr><td>Some API recipes contain pork or alcohol</td><td><code>isHalal()</code> checks every ingredient and hides those recipes.</td></tr>
+    <tr><td>Steps showed two numbers ("1. STEP 1")</td><td><code>getSteps()</code> removes number-only lines and number prefixes.</td></tr>
+    <tr><td>Many recipes had a wrong or missing country</td><td>Checked every recipe and stored corrections in <code>cuisineFixes.js</code>.</td></tr>
+    <tr><td>The API has few Arabic dishes</td><td>Wrote 119 of our own recipes in the same format.</td></tr>
+    <tr><td>Translating 732 recipes into Arabic</td><td>Machine translation into <code>arabic.json</code>, with hand-written names for well-known dishes.</td></tr>
+    <tr><td>Right-to-left layout</td><td><code>dir="rtl"</code> on <code>&lt;html&gt;</code> plus CSS logical properties.</td></tr>
+    <tr><td>View counts must be shared by all visitors</td><td>Firestore documents updated with <code>increment()</code>.</td></tr>
+    <tr><td>Browsers kept the old version for 10 minutes</td><td><code>version.json</code> check every minute with automatic reload.</td></tr>
+    <tr><td>Each user needs their own favorites and plan</td><td>Saved in localStorage under the user's Firebase ID.</td></tr>
+  </table>
+
+  <h2>16. Team Contributions</h2>
+  <table>
+    <tr><th style="width:26%">Member</th><th>Contributions</th></tr>
+    <tr><td>Abdulaziz Alharbi<br>2336488</td><td>Firebase setup, <code>AuthContext</code>, sign up and login pages, form validation, nationality and favorite cuisine at sign up, <code>ProtectedRoute</code>, <code>Navbar</code>, routes.</td></tr>
+    <tr><td>Abdullah Zaylaee<br>2339737</td><td>API module and saved recipe copy, halal filter, step cleanup, cuisine fixes, our own regional recipes, Home, Search and Recipe Details pages, <code>SearchBar</code> with keyboard shortcuts, Arabic search, error handling.</td></tr>
+    <tr><td>Ammar Alghamdi<br>2335805</td><td><code>PlannerContext</code>, Favorites, Meal Planner and Shopping List pages, Arabic language and right-to-left layout, view counts with Firestore, CSS and responsive design, accessibility, deployment and custom domain, README and report.</td></tr>
+  </table>
+
+  <h2>17. Future Work</h2>
+  <ul>
+    <li>Save favorites and plans in Firestore so they sync across devices.</li>
+    <li>Have a native speaker review the machine translations.</li>
+    <li>Password reset and Google sign-in.</li>
+    <li>Let users rate recipes and add their own.</li>
+  </ul>
+
+  <h2>18. Conclusion</h2>
+  <p>Recipe Planner meets all the course requirements: Firebase authentication, protected routes and an external API,
+    built with reusable React components, props, state and routing, and deployed online. On top of that it solves a real
+    problem for our users: every recipe is halal, more than a hundred Arabic and regional dishes were added, and the whole
+    site works in Arabic. Building it taught us how to organise a React project, share state with context, handle API
+    errors, and deploy and update a live website as a team.</p>
+
+  <h2>19. References</h2>
+  <ul>
+    <li>CPIT-405 course website – <a href="https://cpit405.gitlab.io">https://cpit405.gitlab.io</a></li>
+    <li>React documentation – <a href="https://react.dev">https://react.dev</a></li>
+    <li>React Router documentation – <a href="https://reactrouter.com">https://reactrouter.com</a></li>
+    <li>Firebase Authentication and Firestore documentation – <a href="https://firebase.google.com/docs">https://firebase.google.com/docs</a></li>
+    <li>TheMealDB API – <a href="https://www.themealdb.com/api.php">https://www.themealdb.com/api.php</a></li>
+    <li>Vite – <a href="https://vite.dev">https://vite.dev</a></li>
+    <li>MDN Web Docs (CSS logical properties, accessibility) – <a href="https://developer.mozilla.org">https://developer.mozilla.org</a></li>
+    <li>Wikimedia Commons (dish photos, credited in the README) – <a href="https://commons.wikimedia.org">https://commons.wikimedia.org</a></li>
+  </ul>
+</section>
+
+</body>
+</html>
